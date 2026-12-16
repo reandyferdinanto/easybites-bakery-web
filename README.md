@@ -1,0 +1,114 @@
+# EasyBites Home-Baked
+
+Toko kue kering dan roti rumahan EasyBites. Aplikasi Next.js 16 (App Router) dengan SQLite
+bawaan Node.js, tanpa layanan eksternal.
+
+Toko: http://127.0.0.1:4179 · Pengelolaan: http://127.0.0.1:4179/admin
+
+## Menjalankan
+
+```bash
+npm install
+npm run dev        # pengembangan, http://127.0.0.1:4179
+npm run build      # build produksi
+npm start          # jalankan hasil build
+npm run typecheck  # TypeScript tanpa emit
+```
+
+Node.js 22.13 atau lebih baru diperlukan karena aplikasi memakai `node:sqlite` (modul bawaan,
+masih eksperimental sehingga Node menampilkan peringatan saat mulai).
+
+## Struktur
+
+```
+src/
+  app/                     # route App Router
+    (store)/               # toko publik: /, /katalog, /tips-resep
+    admin/                 # /admin dan /admin/buku-resep
+    api/                   # Route Handlers JSON
+    uploads/               # penyaji foto unggahan dari data/uploads
+  components/
+    store/                 # karusel, katalog, kartu produk, dialog detail
+    admin/                 # topbar, login, daftar konten, formulir editor
+    recipes/               # buku resep dan kalkulator
+    ui/                    # primitif bersama: ikon, dialog, field
+  hooks/                   # favorit (localStorage), kalkulator resep
+  lib/
+    client/                # fetch browser + unggah foto
+    content/               # tipe, seed, query, validasi katalog & artikel
+    recipes/               # tipe, query, validasi resep
+    auth.ts db.ts env.ts   # sesi admin, SQLite, konfigurasi
+  styles/                  # tokens.css + base/store/admin/recipes.css
+```
+
+Aturan singkat:
+
+- Halaman publik adalah Server Component yang membaca SQLite lalu menyerahkan data ke pulau
+  klien (`CatalogBrowser`, `HeroCarousel`, formulir admin). Tidak ada `fetch` data di klien.
+- Mutasi admin memanggil `/api/admin/*` lalu `router.refresh()`; tidak ada state toko global.
+- Semua warna, radius, dan bayangan berasal dari `src/styles/tokens.css`. Jangan menulis hex
+  langsung di komponen atau stylesheet lain.
+- Validasi isian berada di `src/lib/content/validation.ts` dan `src/lib/recipes/validation.ts`,
+  dipakai bersama oleh Route Handler.
+
+## Gaya UI
+
+Stylesheet dimuat berlapis dan tidak saling menimpa tema:
+
+1. `tokens.css` — satu palet hangat, skala radius dan bayangan neumorphism untuk toko maupun admin.
+2. `base.css` — reset, fokus, tombol, kerangka `dialog`, dan halaman fallback 404/error.
+3. `store.css`, `admin.css`, `recipes.css` — tata letak per area; semuanya memakai token yang sama.
+   Admin tidak lagi mendefinisikan ulang radius/bayangan, jadi kedua area tetap terasa satu produk.
+
+Primitif bersama ada di `src/components/ui/`:
+
+- `Modal` menangani `showModal`, Escape, klik backdrop, dan mengembalikan fokus ke tombol pembuka.
+- `EditorDialog` menyediakan header, banner error yang selalu terlihat, dan footer Simpan/Batal.
+- `ConfirmDialog` dipakai untuk hapus produk, artikel, dan resep.
+- `form-fields.tsx` menyatukan label, hint, dan input agar formulir baru tidak menyalin markup.
+
+Aturan praktis saat menambah UI:
+
+- Jangan memberi garis tepi (`border`) pada tombol, kartu, atau input. Kedalaman dibentuk dari
+  `--raised*` untuk permukaan dan `--pressed*` untuk kontrol terisi; garis hanya untuk pemisah
+  struktural di dalam daftar, tabel, dan header/footer dialog.
+- Target sentuh minimal 44×44 px; ikon saja wajib punya `aria-label`.
+- Status tidak boleh dibedakan hanya lewat warna; sertakan teks.
+- Setiap daftar punya keadaan kosong yang menjelaskan langkah berikutnya.
+- Uji minimal 320, 375, 768, dan 1440 px, plus alur keyboard (Tab, Escape, fokus kembali).
+- Jalankan `npm run typecheck` dan audit UI sebelum menutup pekerjaan.
+
+## Data dan sesi
+
+- `data/shop.sqlite` menyimpan katalog, artikel, beranda, resep, dan sesi admin.
+- `data/uploads/` menyimpan foto yang diunggah; disajikan melalui `/uploads/<nama>`.
+- `data/admin-key.txt` dibuat otomatis saat pertama kali berjalan, kecuali
+  `EASYBITES_ADMIN_KEY` diatur. Kunci hanya disimpan sebagai hash di memori.
+- Sesi admin berupa token acak 32 byte; yang disimpan di SQLite hanya hash SHA-256-nya, dalam
+  cookie `eb_session` (HttpOnly, SameSite=Strict, 8 jam).
+- Ubah lokasi data dengan `EASYBITES_DATA`; aktifkan cookie Secure dengan `EASYBITES_HTTPS=1`
+  bila berjalan di balik reverse proxy HTTPS.
+
+Hentikan server sebelum menyalin folder `data/` sebagai cadangan. Jangan commit isi `data/`.
+
+## Halaman dan API
+
+| Rute | Keterangan |
+| --- | --- |
+| `/` | Beranda: dua slide hero, pratinjau katalog, artikel terbaru |
+| `/katalog` | Pencarian, filter kategori/favorit, dialog detail |
+| `/tips-resep` | Semua artikel yang tayang |
+| `/admin` | Masuk dan kelola produk, artikel, beranda |
+| `/admin/buku-resep` | Buku resep dan kalkulator bahan |
+
+API: `GET /api/catalog`, `POST /api/login`, `POST /api/logout`, `POST /api/upload`,
+`GET /api/admin`, `GET /api/admin/recipes`, `POST /api/admin/{products|articles|recipes}`,
+`PUT|DELETE /api/admin/{kind}/{id}`.
+
+URL lama (`/index.html`, `/katalog.html`, `/tips-resep.html`) dialihkan permanen oleh
+`next.config.ts`. Semua respons memakai header keamanan yang sama (CSP, nosniff, frame-ancestors).
+
+## Kredit
+
+Logo milik pemilik EasyBites. Foto produk dan hero merupakan ilustrasi ImageGen. Dua artikel awal
+adalah contoh konten yang dapat disunting. Font Geist Sans dan lisensinya ada di `src/fonts/`.

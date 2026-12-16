@@ -1,0 +1,191 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { Suspense, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+
+import { Icon } from '@/components/ui/icon';
+
+type StoreShellProps = {
+  instagram: string;
+  children: ReactNode;
+};
+
+const NAV_ITEMS = [
+  { href: '/', label: 'Beranda', icon: 'home', page: 'home' },
+  { href: '/katalog', label: 'Katalog', icon: 'grid', page: 'catalog' },
+  { href: '/tips-resep', label: 'Tips & resep', icon: 'book', page: 'journal' }
+] as const;
+
+export function StoreShell({ instagram, children }: StoreShellProps) {
+  const pathname = usePathname();
+  const page = pathname === '/' ? 'home' : pathname.startsWith('/katalog') ? 'catalog' : 'journal';
+  const instagramUrl = `https://www.instagram.com/${instagram}/`;
+
+  return (
+    <div className="storefront" data-page={page} id="atas">
+      <a className="skip" href="#utama">
+        Langsung ke konten
+      </a>
+
+      <header className="mast">
+        <div className="wrap nav">
+          <Link className="brand" href="/" aria-label="EasyBites, beranda">
+            <img src="/images/logo.png" alt="EasyBites Home-Baked" />
+          </Link>
+
+          <Suspense fallback={<SearchFallback />}>
+            <HeaderSearch />
+          </Suspense>
+
+          <nav aria-label="Menu utama">
+            {NAV_ITEMS.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={page === item.page ? 'page' : undefined}
+              >
+                <Icon name={item.icon} />
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+
+          <a
+            className="button primary"
+            href={instagramUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Icon name="ig" /> Pesan via IG
+          </a>
+        </div>
+      </header>
+
+      {children}
+
+      <footer className="store-footer">
+        <div className="wrap">
+          <div className="footer-main">
+            <div className="footer-brand">
+              <Link className="brand" href="/" aria-label="EasyBites, beranda">
+                <img src="/images/logo.png" alt="EasyBites Home-Baked" />
+              </Link>
+              <p>Kue kering dan roti rumahan dari dapur EasyBites.</p>
+            </div>
+            <nav className="footer-column" aria-label="Jelajahi toko">
+              <h2>Jelajahi toko</h2>
+              {NAV_ITEMS.map((item) => (
+                <Link key={item.href} href={item.href}>{item.label}</Link>
+              ))}
+            </nav>
+            <div className="footer-column">
+              <h2>Pemesanan</h2>
+              <p>Hubungi kami lewat Instagram.</p>
+              <a className="footer-contact" href={instagramUrl} target="_blank" rel="noopener noreferrer">
+                <Icon name="ig" /> @{instagram} <Icon name="arrow-up-right" />
+              </a>
+            </div>
+          </div>
+          <div className="footer-base">
+            <small>© {new Date().getFullYear()} EasyBites Home-Baked</small>
+            <Link href="/admin">Admin toko</Link>
+            <a href="#atas">Kembali ke atas <Icon name="arrow-up-right" /></a>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
+
+function SearchFallback() {
+  return (
+    <form className="site-search" role="search" action="/katalog" method="get">
+      <Icon name="search" />
+      <input
+        className="site-search-input"
+        type="search"
+        name="q"
+        maxLength={120}
+        aria-label="Cari kue atau roti"
+        placeholder="Cari kue atau roti…"
+        autoComplete="off"
+        enterKeyHint="search"
+      />
+    </form>
+  );
+}
+
+function HeaderSearch() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const onCatalog = pathname === '/katalog';
+  const urlQuery = onCatalog ? (searchParams.get('q') ?? '').slice(0, 120) : '';
+  const [value, setValue] = useState(urlQuery);
+
+  useEffect(() => {
+    setValue(urlQuery);
+  }, [urlQuery]);
+
+  function commit(nextValue: string) {
+    if (!onCatalog) return;
+    const next = new URLSearchParams(searchParams.toString());
+    if (nextValue.trim()) next.set('q', nextValue);
+    else next.delete('q');
+    const query = next.toString();
+    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+  }
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    if (!onCatalog) return; // The plain GET form navigates to /katalog.
+    event.preventDefault();
+    commit(value);
+    // Dismiss the phone keyboard after a submitted search, but leave desktop
+    // keyboard focus on the field so tabbing continues from there.
+    if (window.matchMedia('(pointer: coarse)').matches) {
+      (document.activeElement as HTMLElement | null)?.blur();
+    }
+    document.getElementById('katalog')?.scrollIntoView();
+  }
+
+  function clearSearch() {
+    setValue('');
+    commit('');
+    inputRef.current?.focus();
+  }
+
+  return (
+    <form className="site-search" role="search" action="/katalog" method="get" onSubmit={handleSubmit}>
+      <Icon name="search" />
+      <input
+        ref={inputRef}
+        className="site-search-input"
+        type="search"
+        name="q"
+        maxLength={120}
+        aria-label="Cari kue atau roti"
+        placeholder="Cari kue atau roti…"
+        autoComplete="off"
+        enterKeyHint="search"
+        value={value}
+        onChange={(event) => {
+          const nextValue = event.target.value;
+          setValue(nextValue);
+          commit(nextValue);
+        }}
+      />
+      {value && (
+        <button
+          type="button"
+          className="search-clear"
+          aria-label="Hapus pencarian"
+          onClick={clearSearch}
+        >
+          <Icon name="close" />
+        </button>
+      )}
+    </form>
+  );
+}

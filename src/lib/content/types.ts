@@ -1,0 +1,68 @@
+export const PRODUCT_CATEGORIES = ['Kue kering', 'Roti'] as const;
+export const ARTICLE_CATEGORIES = ['Tips', 'Resep'] as const;
+
+export type ProductCategory = (typeof PRODUCT_CATEGORIES)[number];
+export type ArticleCategory = (typeof ARTICLE_CATEGORIES)[number];
+
+export type Product = {
+  id: string;
+  name: string;
+  category: ProductCategory;
+  description: string;
+  image: string;
+  price: number | null;
+  unit: string;
+  published: boolean;
+};
+
+export type Article = {
+  id: string;
+  name: string;
+  category: ArticleCategory;
+  description: string;
+  image: string;
+  published: boolean;
+  question?: string;
+  answer?: string;
+};
+
+export type HomeContent = {
+  title: string;
+  description: string;
+  image: string;
+  instagram: string;
+  breadTitle: string;
+  breadDescription: string;
+  breadImage: string;
+};
+
+export type ContentKind = 'products' | 'articles' | 'home';
+export type ContentItem = Product | Article | HomeContent;
+
+export type Revisioned<T> = T & { rev: number };
+
+export type PublicSnapshot = {
+  home: HomeContent;
+  products: Product[];
+  articles: Article[];
+};
+
+export type AdminSnapshot = {
+  home: Revisioned<HomeContent>;
+  products: Revisioned<Product>[];
+  articles: Revisioned<Article>[];
+};
+
+export const CONTENT_KINDS = ['products', 'articles', 'home'] as const;
+
+export function isContentKind(value: string): value is ContentKind {
+  return (CONTENT_KINDS as readonly string[]).includes(value);
+}
+
+export function isProductCategory(value: unknown): value is ProductCategory {
+  return (PRODUCT_CATEGORIES as readonly unknown[]).includes(value);
+}
+
+export function isArticleCategory(value: unknown): value is ArticleCategory {
+  return (ARTICLE_CATEGORIES as readonly unknown[]).includes(value);
+}

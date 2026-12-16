@@ -1,0 +1,86 @@
+/*
+ * EasyBites design tokens. The shop is light-only by design: there is no dark
+ * palette, so every surface must stay readable on the paper background.
+ *
+ * Storefront and admin share a porcelain surface with cool shadows.
+ * Honey and amber are reserved for brand accents and interaction states.
+ */
+:root {
+  color-scheme: light;
+
+  /* Brand: the honey-orange of the EasyBites logo */
+  --brand-gold: #f29a2e;
+  --brand-charcoal: #3b3733;
+
+  /* Ink */
+  --ink: #303337;
+  --ink-soft: #424850;
+  --muted: #5f6875;
+
+  --paper: #f0f1f6;
+  --page-bg: var(--paper);
+  --surface: #f1f3f7;
+  --surface-2: #f8f9fb;
+  --card: var(--surface);
+  --card-2: var(--surface-2);
+  --field: #edf0f5;
+
+  /* Lines */
+  --edge: #d9dfe7;
+  --line: var(--edge);
+  --line-soft: #e1e5eb;
+  --line-strong: #cbd2dc;
+  --control-edge: color-mix(in srgb, var(--muted) 23%, var(--surface));
+
+  /* Accents: a bright orange for fills and a deep orange for text/icons */
+  --accent: #ef7a1e;
+  --accent-ink: #ad4405;
+  --on-accent: #2b1c12;
+  --on-danger: #fffaf4;
+  --peach: #f8cdb6;
+  --tint: #fde6d4;
+  --tint-soft: #fcf0e7;
+
+  /* Status: one warm accent, so "Tayang" uses the deep orange and "Draf"
+     recedes into the muted ink instead of introducing a green/blue hue. */
+  --danger: #b8341f;
+  --danger-bg: #fdeae4;
+  --live: var(--accent-ink);
+  --draft: var(--muted);
+  --ring: #ef7a1e4d;
+  --scrim: #2b211ba8;
+
+  /* Close contact shadows below the panel, diffuse white light above it. */
+  --glow-sm: #ffffffb3;
+  --glow-md: #ffffffcc;
+  --glow-lg: #ffffffd9;
+  --highlight-glow: #ffffff99;
+  --shade-sm: #96abc347;
+  --shade-md: #90a6c06b;
+  --shade-lg: #899fb975;
+  --inset-shade-sm: #99afc644;
+  --inset-shade-md: #99afc65c;
+
+  --raised-sm: -3px -3px 7px var(--glow-sm), 3px 4px 7px -1px var(--shade-sm);
+  --raised: -5px -5px 11px var(--glow-md), 5px 7px 10px -2px var(--shade-md);
+  --raised-lg: -6px -6px 14px var(--glow-lg), 6px 9px 14px -3px var(--shade-lg);
+  --pressed-sm: inset 2px 2px 6px var(--inset-shade-sm), inset -2px -2px 6px var(--glow-sm);
+  --pressed: inset 3px 3px 9px var(--inset-shade-md), inset -3px -3px 9px var(--glow-md);
+
+  /* Storefront details */
+  --hero-accent: #d4570d;
+  --favorite-bg: var(--surface-2);
+  --favorite-ink: var(--brand-charcoal);
+  --favorite-active: #d24a25;
+  --mask-ink: #000;
+
+  /* Type and geometry */
+  --heading: var(--font-geist), 'Segoe UI', Arial, sans-serif;
+  --r-sm: 12px;
+  --r-md: 18px;
+  --r-lg: 24px;
+  --r-xl: 32px;
+  --r-pill: 999px;
+  --ease-out: cubic-bezier(.22, .72, .28, 1);
+  accent-color: var(--accent);
+}

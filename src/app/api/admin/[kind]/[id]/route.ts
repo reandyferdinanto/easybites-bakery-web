@@ -1,0 +1,81 @@
+import 'server-only';
+
+import { requireAdmin } from '@/lib/auth';
+import { parseContent } from '@/lib/content/validation';
+import { findEntry, removeEntry, updateEntry } from '@/lib/entries';
+import { parseRecipe } from '@/lib/recipes/validation';
+import {
+  assertSameOrigin,
+  errorResponse,
+  fail,
+  json,
+  readJson
+} from '@/lib/http';
+import { REQUEST_LIMITS } from '@/lib/env';
+
+export const dynamic = 'force-dynamic';
+
+const KINDS = ['products', 'articles', 'home', 'recipes'] as const;
+const ID_PATTERN = /^[a-z0-9-]+$/i;
+
+type Params = { params: Promise<{ kind: string; id: string }> };
+
+function revisionOf(body: Record<string, unknown>): number {
+  return Number.isSafeInteger(body.rev) ? (body.rev as number) : -1;
+}
+
+export async function PUT(request: Request, { params }: Params) {
+  try {
+    assertSameOrigin(request);
+    await requireAdmin();
+
+    const { kind, id } = await params;
+    if (!(KINDS as readonly string[]).includes(kind) || !ID_PATTERN.test(id)) {
+      fail(404, 'Konten tidak ditemukan.');
+    }
+
+    const existing = findEntry(kind, id);
+    if (!existing) fail(404, 'Konten tidak ditemukan.');
+
+    const body = await readJson(request, REQUEST_LIMITS.json);
+    const previous = JSON.parse(existing.payload) as Record<string, unknown>;
+
+    const item =
+      kind === 'recipes'
+        ? parseRecipe(body, id)
+        : parseContent(
+            kind as 'products' | 'articles' | 'home',
+            body,
+            id,
+            previous as never
+          );
+
+    if (!updateEntry(kind, id, item, revisionOf(body))) {
+      fail(409, 'Konten telah berubah. Tutup formulir dan muat ulang sebelum menyimpan.');
+    }
+    return json({ ok: true });
+  } catch (error) {
+    return errorResponse(error);
+  }
+}
+
+export async function DELETE(request: Request, { params }: Params) {
+  try {
+    assertSameOrigin(request);
+    await requireAdmin();
+
+    const { kind, id } = await params;
+    if (kind === 'home' || !(KINDS as readonly string[]).includes(kind) || !ID_PATTERN.test(id)) {
+      fail(405, 'Metode tidak didukung.');
+    }
+    if (!findEntry(kind, id)) fail(404, 'Konten tidak ditemukan.');
+
+    const body = await readJson(request, REQUEST_LIMITS.json);
+    if (!removeEntry(kind, id, revisionOf(body))) {
+      fail(409, 'Konten telah berubah. Tutup formulir dan muat ulang sebelum menyimpan.');
+    }
+    return json({ ok: true });
+  } catch (error) {
+    return errorResponse(error);
+  }
+}

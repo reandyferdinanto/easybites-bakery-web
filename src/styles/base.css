@@ -1,0 +1,152 @@
+/* Global resets and the small set of primitives shared by both areas. */
+
+* { box-sizing: border-box; }
+html { font-size: 16px; scroll-behavior: smooth; scroll-padding-top: 12px; }
+body, h1, h2, h3, button, input, select, textarea { font-family: var(--heading); }
+body { margin: 0; color: var(--ink); background: var(--paper); line-height: 1.48; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: clamp(2.5rem,4.2vw,4.05rem); font-weight: 570; line-height: 1.02; letter-spacing: -.06em; overflow-wrap: anywhere; }
+h2 { font-size: clamp(1.8rem, 2.7vw, 2.55rem); font-weight: 550; line-height: 1.12; letter-spacing: -.055em; }
+a { color: inherit; text-decoration: none; }
+button, input, select, textarea { font-size: inherit; }
+button { color: inherit; cursor: pointer; border: 0; padding: 0; background: none; }
+button, a { touch-action: manipulation; }
+/* Wins over a component's own display rule through specificity alone. */
+:root [hidden] { display: none; }
+@media (hover: hover) {
+  :is(button, .button, .tlink, .rail-tool, .nav nav a):not(:disabled, [aria-disabled="true"], [aria-busy="true"]):hover {
+    box-shadow: var(--raised-sm);
+  }
+}
+:is(button, .button, .tlink, .rail-tool, .nav nav a):not(:disabled, [aria-disabled="true"], [aria-busy="true"]):active {
+  box-shadow: var(--pressed);
+  transition-duration: 0s;
+}
+button:disabled { cursor: not-allowed; opacity: .6; }
+:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 3px; }
+
+.wrap { width: min(1190px, calc(100% - clamp(28px, 7vw, 104px))); margin-inline: auto; }
+.icon { width: 1.15em; height: 1.15em; flex: none; vertical-align: middle; }
+.brand { display: block; width: 135px; height: 37px; overflow: hidden; position: relative; flex: none; mix-blend-mode: multiply; }
+.brand img { position: absolute; width: 159px; max-width: none; height: 159px; left: -16px; top: -65px; }
+
+/* The skip link focuses the main landmark instead of only scrolling, so the
+   next Tab press continues inside the content. The landmark is not a control
+   and should not paint a page-wide focus ring. */
+main[tabindex="-1"]:focus-visible { outline: none; }
+
+.skip {
+  position: fixed;
+  left: 12px;
+  top: -80px;
+  z-index: 40;
+  padding: 10px 15px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  box-shadow: var(--raised-sm);
+}
+.skip:focus { top: 8px; }
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 19px;
+  gap: 8px;
+  border: 0;
+  border-radius: var(--r-pill);
+  box-shadow: var(--raised-sm);
+  font-weight: 570;
+  font-size: .94rem;
+  line-height: 1.35;
+  transition: background-color 140ms var(--ease-out), box-shadow 140ms var(--ease-out), color 140ms var(--ease-out);
+}
+@media (hover: hover) {
+  :root .button:not(:disabled, [aria-disabled="true"], [aria-busy="true"]):hover {
+    box-shadow: var(--raised);
+  }
+}
+:root .button:not(:disabled, [aria-disabled="true"], [aria-busy="true"]):active {
+  box-shadow: var(--pressed);
+  transition-duration: 0s;
+}
+.primary, .cherry { color: var(--ink); background: var(--brand-gold); }
+.sunshine { background: var(--accent); color: var(--on-accent); }
+.secondary { color: var(--ink); background: var(--surface-2); }
+
+/* Small clear button used by both search fields. The 30px visual dot gets a
+   44px hit area from the pseudo element, so it stays easy to tap. */
+.search-clear {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface-2);
+  box-shadow: var(--raised-sm);
+  color: var(--muted);
+  transition: background-color 140ms var(--ease-out), box-shadow 140ms var(--ease-out), color 140ms var(--ease-out);
+}
+.search-clear::after { content: ''; position: absolute; inset: -7px; border-radius: inherit; }
+.search-clear .icon { width: 13px; height: 13px; }
+.search-clear:hover { background: var(--peach); color: var(--accent-ink); }
+:root .search-clear:not(:disabled):hover { box-shadow: var(--raised); }
+
+/* Native dialogs: one shared frame for detail sheets, confirmations and
+   editors. Areas only change the width / internal layout. */
+dialog {
+  width: min(510px, calc(100% - 28px));
+  max-height: 88dvh;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-xl);
+  overflow: auto;
+  color: var(--ink);
+  background: var(--surface-2);
+  box-shadow: var(--raised-lg);
+}
+dialog::backdrop { background: var(--scrim); }
+/* The dialog element is only a focus host (focus lands here when an editor
+   opens); its controls keep the visible focus ring. */
+dialog:focus-visible { outline: none; }
+
+/* Standalone fallback screen for 404 / route errors. It only depends on
+   base.css, so it stays styled even when a route layout fails to mount. */
+.message-page {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: clamp(24px, 7vw, 64px) clamp(16px, 5vw, 32px);
+  background: var(--page-bg);
+}
+.message-card {
+  display: grid;
+  gap: 14px;
+  width: min(560px, 100%);
+  padding: clamp(26px, 5vw, 44px);
+  border-radius: var(--r-xl);
+  background: var(--surface-2);
+  box-shadow: var(--raised-lg);
+}
+.message-eyebrow { color: var(--accent-ink); font-size: .71rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.message-card h1 { font-size: clamp(1.9rem, 4.4vw, 2.7rem); }
+.message-card p { max-width: 46ch; color: var(--muted); line-height: 1.6; }
+.message-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+.message-actions .button { flex: 1 1 150px; }
+
+body:has(dialog[open]) { overflow: hidden; }
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open] { animation: dialog-in 180ms ease-out; }
+  @keyframes dialog-in { from { opacity: .65; transform: translateY(7px); } }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  dialog[open] { animation: none; }
+}
