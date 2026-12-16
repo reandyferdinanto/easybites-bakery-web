@@ -34,9 +34,11 @@ export function StoreShell({ instagram, children }: StoreShellProps) {
             <img src="/images/logo.png" alt="EasyBites Home-Baked" />
           </Link>
 
-          <Suspense fallback={<SearchFallback />}>
-            <HeaderSearch />
-          </Suspense>
+          {page !== 'home' && (
+            <Suspense fallback={<SearchFallback />}>
+              <HeaderSearch />
+            </Suspense>
+          )}
 
           <nav aria-label="Menu utama">
             {NAV_ITEMS.map((item) => (
