@@ -102,7 +102,7 @@ header menjelaskan batch mana yang sedang berjalan. Empat status tersedia di tab
 
 | Status | Yang tampil di toko |
 | --- | --- |
-| Tutup | "Order belum dibuka" + "Tunggu kami di batch berikutnya" + tombol tanya kami |
+| Tutup | "Tunggu kami di batch berikutnya" + tombol tanya kami |
 | Terjadwal | "Batch terjadwal", tanggal buka, tombol pengingat |
 | Buka | "Order dibuka", sisa slot dan tanggal tutup, tombol pesan via Instagram |
 | Penuh | "Batch penuh", ajakan masuk waitlist |

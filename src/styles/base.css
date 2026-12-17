@@ -134,6 +134,7 @@ main[tabindex="-1"]:focus-visible { outline: none; }
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 8px;
+  min-height: 58px;
   padding: 7px 9px;
   border-radius: var(--r-pill);
   background:

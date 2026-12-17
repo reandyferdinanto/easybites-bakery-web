@@ -138,7 +138,7 @@ export function orderCopy(order: OrderSettings, phase: OrderPhase): OrderCopy {
   }
 
   return {
-    label: ORDER_STATUS_LABELS.closed,
+    label: '',
     title: batch || 'Tunggu kami di batch berikutnya',
     note: note || 'Pesanan besar tetap bisa diajukan lewat Instagram.',
     cta: 'Tanya kami',

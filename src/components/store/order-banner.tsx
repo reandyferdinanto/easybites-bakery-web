@@ -23,10 +23,12 @@ export function OrderBanner({ order, phase, instagram, preview = false }: OrderB
       </span>
 
       <div className="order-banner-copy">
-        <p className="order-banner-eyebrow">
-          <span className="order-dot" aria-hidden="true" />
-          {copy.label}
-        </p>
+        {copy.label && (
+          <p className="order-banner-eyebrow">
+            <span className="order-dot" aria-hidden="true" />
+            {copy.label}
+          </p>
+        )}
         <p className="order-banner-title">{copy.title}</p>
         <p className="order-banner-note">{copy.note}</p>
       </div>
