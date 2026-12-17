@@ -17,7 +17,7 @@ function parse<T>(payload: string): T {
 
 export function readHome(): HomeContent {
   const row = findEntry('home', 'home');
-  return row ? parse<HomeContent>(row.payload) : seedHome;
+  return row ? { ...seedHome, ...parse<HomeContent>(row.payload) } : seedHome;
 }
 
 export function listProducts(): Revisioned<Product>[] {
@@ -49,7 +49,7 @@ export function getPublicSnapshot(): PublicSnapshot {
 export function getAdminSnapshot(): AdminSnapshot {
   const homeRow = findEntry('home', 'home');
   const home: Revisioned<HomeContent> = homeRow
-    ? { ...parse<HomeContent>(homeRow.payload), rev: homeRow.rev }
+    ? { ...seedHome, ...parse<HomeContent>(homeRow.payload), rev: homeRow.rev }
     : { ...seedHome, rev: 0 };
 
   return { home, products: listProducts(), articles: listArticles() };

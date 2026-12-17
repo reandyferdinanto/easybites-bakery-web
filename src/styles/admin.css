@@ -26,6 +26,16 @@
   letter-spacing: -.03em;
 }
 
+/* Sub-section label inside the home preview; it follows a card, so it needs
+   its own breathing room instead of the zero margin of the reset. */
+.admin h3 {
+  margin: 24px 0 10px;
+  font-size: 1.12rem;
+  font-weight: 620;
+  line-height: 1.3;
+  letter-spacing: -.025em;
+}
+
 :where(.admin) p { margin: 0; }
 .admin code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -860,12 +870,18 @@ input[type="file"]:enabled::file-selector-button:active {
 @media (max-width: 720px) {
   .atop-inner { min-height: 58px; }
   .rail { top: 58px; }
-  .ashell { padding-top: 18px; }
+  .ashell { padding-top: 16px; }
 
-  .phead { gap: 10px; margin-bottom: 18px; }
-  .publication-ring { width: 48px; }
-  .publication-ring > span { font-size: .75rem; }
-  .plead { margin-top: 6px; font-size: .87rem; }
+  /* One display size for the whole app: the section heading on the phone is
+     the same weight and measure as the storefront hero title. */
+  .phead { gap: 10px; margin-bottom: 14px; padding: 14px; }
+  .phead h1 { font-size: var(--type-display); line-height: 1.1; letter-spacing: -.04em; }
+  .phead-copy { flex: 1 1 auto; }
+  .publication-ring { width: 44px; }
+  .publication-ring > span { font-size: var(--type-caption); }
+  .plead { margin-top: 5px; font-size: var(--type-small); line-height: 1.4; }
+  /* The add button owns the full width instead of wrapping into a half row. */
+  .phead .button { width: 100%; margin-left: 0; }
 
   .toolbar { gap: 10px; }
   .search { flex: 1 1 170px; max-width: none; height: 44px; }
@@ -874,25 +890,38 @@ input[type="file"]:enabled::file-selector-button:active {
   .row-head { display: none; }
   .row {
     grid-template-columns: minmax(0, 1fr) auto;
-    gap: 8px 12px;
+    gap: 4px 12px;
     min-height: 0;
-    padding: 13px 14px;
+    padding: 12px 13px 10px;
+    border-radius: var(--r-md);
   }
   .cell-name { grid-area: 1 / 1 / 2 / 2; gap: 11px; }
   .cell-status { grid-area: 1 / 2 / 2 / 3; align-self: start; }
-  .cell-price { grid-area: 2 / 1 / 3 / 2; text-align: left; align-self: center; font-size: .84rem; }
+  .cell-price { grid-area: 2 / 1 / 3 / 2; text-align: left; align-self: center; font-size: var(--type-small); }
   .cell-actions { grid-area: 2 / 2 / 3 / 3; align-self: center; }
-  .row-thumb { width: 42px; height: 42px; }
+  .row-thumb { width: 44px; height: 44px; }
   .name-block strong {
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     overflow-wrap: anywhere;
     white-space: normal;
-    font-size: .93rem;
+    font-size: var(--type-body);
   }
-  .row-action { padding: 0 9px; font-size: .82rem; }
+  .name-block small { font-size: var(--type-caption); }
+  .pill { padding: 5px 9px; font-size: var(--type-caption); }
+  .row-action { padding: 0 10px; font-size: var(--type-small); }
   .row-action .icon { display: none; }
+
+  /* Preview cards: a taller crop keeps the plate in frame instead of slicing
+     the dish into a letterbox strip. */
+  .previews { gap: 12px; }
+  .preview img { aspect-ratio: 1.6; object-position: 50% 56%; }
+  .preview-body { gap: 5px; padding: 13px 15px 15px; }
+  .preview-body h2 { font-size: var(--type-heading); line-height: 1.3; }
+  .preview-body p:not(.eyebrow) { font-size: var(--type-body); line-height: 1.5; }
+  .preview-note { align-items: flex-start; font-size: var(--type-small); }
+  .admin h3 { margin-top: 20px; font-size: var(--type-heading); }
 
   .photo-field { grid-template-columns: minmax(0, 1fr); }
   .shot { width: 100%; height: 134px; }

@@ -1,6 +1,7 @@
 'use client';
 
 import { Icon } from '@/components/ui/icon';
+import type { ReactNode } from 'react';
 import { Modal } from '@/components/ui/modal';
 import { formatPrice } from '@/lib/numbers';
 import type { Article, Product } from '@/lib/content/types';
@@ -10,6 +11,7 @@ type DetailDialogProps =
       kind: 'product';
       item: Product | null;
       instagram: string;
+      favoriteAction?: ReactNode;
       onClose: () => void;
     }
   | {
@@ -33,7 +35,7 @@ export function DetailDialog(props: DetailDialogProps) {
 
       {item && (
         <>
-          <img className="detail-photo" src={item.image} alt={item.name} />
+          <img className="detail-photo" src={item.image} alt={item.name} data-category={item.category} />
           <div className="detail-copy">
             <span className="category">{item.category}</span>
             <h2 id="detail-title">{item.name}</h2>
@@ -58,6 +60,7 @@ export function DetailDialog(props: DetailDialogProps) {
                 >
                   <Icon name="ig" /> Tanyakan via Instagram
                 </a>
+                {props.favoriteAction}
               </>
             )}
           </div>

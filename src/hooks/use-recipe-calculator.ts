@@ -3,7 +3,7 @@
 import { useState } from 'react';
 
 import { formatEditableNumber, formatNumber, parseDecimal } from '@/lib/numbers';
-import type { Recipe } from '@/lib/recipes/types';
+import type { Ingredient, Recipe } from '@/lib/recipes/types';
 
 /**
  * Calculator state for one recipe. The detail view is keyed by recipe id, so
@@ -13,12 +13,16 @@ export function useRecipeCalculator(recipe: Recipe) {
   const [scale, setScale] = useState('1');
 
   const factor = parseDecimal(scale);
-  const quantities = recipe.ingredients.map((item) => item.amount * factor);
+  const scaleIngredients = (items: Ingredient[]) => items.map((item) => item.amount * factor);
+  const quantities = scaleIngredients(recipe.ingredients);
+  const subRecipeQuantities = recipe.subRecipes.map((sub) => scaleIngredients(sub.ingredients));
   const valid =
     recipe.ingredients.length > 0 &&
     Number.isFinite(factor) &&
     factor > 0 &&
-    quantities.every((value) => Number.isFinite(value) && value > 0);
+    [quantities, ...subRecipeQuantities]
+      .flat()
+      .every((value) => Number.isFinite(value) && value > 0);
 
   const message = valid
     ? `Takaran untuk ${formatNumber(factor)}× resep.`
@@ -33,6 +37,7 @@ export function useRecipeCalculator(recipe: Recipe) {
     setScale,
     factor,
     quantities,
+    subRecipeQuantities,
     valid,
     message,
     applyPreset

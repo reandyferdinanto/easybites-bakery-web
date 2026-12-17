@@ -4,10 +4,16 @@ export type Ingredient = {
   unit: string;
 };
 
+export type SubRecipe = {
+  name: string;
+  ingredients: Ingredient[];
+};
+
 export type Recipe = {
   id: string;
   name: string;
   ingredients: Ingredient[];
+  subRecipes: SubRecipe[];
   steps: string;
   temperature: number | null;
 };

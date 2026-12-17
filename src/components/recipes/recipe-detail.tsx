@@ -123,6 +123,63 @@ export function RecipeDetail({ recipe, onEdit, onDelete }: RecipeDetailProps) {
           <p className="steps-empty">Belum ada langkah.</p>
         )}
       </section>
+
+      {recipe.subRecipes.length > 0 && (
+        <section className="widget widget-subrecipes" aria-labelledby="subrecipes-heading">
+          <header className="widget-head">
+            <span className="widget-icon">
+              <Icon name="cookie" />
+            </span>
+            <h3 id="subrecipes-heading" className="widget-title">
+              Resep pelengkap
+            </h3>
+            <span className="widget-meta">{recipe.subRecipes.length} resep</span>
+          </header>
+
+          <div className="subrecipe-grid">
+            {recipe.subRecipes.map((sub, subIndex) => {
+              const headingId = `subrecipe-${subIndex}-heading`;
+              const quantities = calc.subRecipeQuantities[subIndex] ?? [];
+              return (
+                <section
+                  className="subrecipe"
+                  key={`${sub.name}-${subIndex}`}
+                  aria-labelledby={headingId}
+                >
+                  <header className="subrecipe-head">
+                    <h4 id={headingId}>{sub.name}</h4>
+                    <span className="subrecipe-count">{sub.ingredients.length} bahan</span>
+                  </header>
+                  <table className="amounts subrecipe-amounts">
+                    <thead>
+                      <tr>
+                        <th scope="col">Bahan</th>
+                        <th scope="col">1 resep</th>
+                        <th scope="col">Dibutuhkan</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {sub.ingredients.map((item, index) => (
+                        <tr key={`${item.name}-${index}`}>
+                          <td>{item.name}</td>
+                          <td>
+                            {formatNumber(item.amount)} {item.unit}
+                          </td>
+                          <td>
+                            {calc.valid
+                              ? `${formatNumber(quantities[index])} ${item.unit}`
+                              : '—'}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </section>
+              );
+            })}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

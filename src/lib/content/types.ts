@@ -26,6 +26,20 @@ export type Article = {
   answer?: string;
 };
 
+export type PhoneSlideSettings = {
+  title: string;
+  caption: string;
+  buttonLabel: string;
+  destination: ProductCategory | 'Semua';
+};
+
+export type PhoneCarouselSettings = {
+  autoplay: boolean;
+  intervalSeconds: number;
+  bread: PhoneSlideSettings;
+  cookies: PhoneSlideSettings;
+};
+
 export type HomeContent = {
   title: string;
   description: string;
@@ -34,6 +48,7 @@ export type HomeContent = {
   breadTitle: string;
   breadDescription: string;
   breadImage: string;
+  phoneCarousel: PhoneCarouselSettings;
 };
 
 export type ContentKind = 'products' | 'articles' | 'home';

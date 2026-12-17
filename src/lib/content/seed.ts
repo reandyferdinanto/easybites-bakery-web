@@ -1,13 +1,17 @@
-import type { Article, HomeContent, Product } from './types';
+import type { HomeContent, Product } from './types';
+import { defaultPhoneCarousel } from './phone-carousel';
+
+export { articles } from './journal';
 
 export const home: HomeContent = {
-  title: 'Isi toples untuk\nkumpul keluarga.',
+  phoneCarousel: defaultPhoneCarousel,
+  title: 'Nastar isi\nselai nanas.',
   description:
-    'Pilih nastar isi nanas dan kaastangel gurih untuk menemani obrolan di meja keluarga.',
+    'Selai nanas Palembang yang asam manis berpadu dengan kulit nastar yang lembut dan harum.',
   image: '/images/hero.jpg',
-  breadTitle: 'Teman ngopi\nsore.',
+  breadTitle: 'Salt bread\nuntuk ngopi.',
   breadDescription:
-    'Padukan kopi soremu dengan salt bread yang gurih atau sepotong roti manis.',
+    'Nikmati roti gulung hangat dengan dasar renyah, aroma mentega, dan taburan garam kasar.',
   breadImage: '/images/salt-bread.jpg',
   instagram: 'easybites.baking'
 };
@@ -22,43 +26,43 @@ const productSeeds: Array<{
     id: 'nastar',
     name: 'Nastar',
     category: 'Kue kering',
-    description: 'Kue mungil berisi selai nanas dengan permukaan keemasan.'
+    description: 'Nastar berkulit lembut dengan isian selai nanas Palembang. Rasa asam manisnya berpadu dengan aroma mentega.'
   },
   {
     id: 'kaastangel',
     name: 'Kaastangel',
     category: 'Kue kering',
-    description: 'Kue keju berbentuk batang dengan taburan keju parut.'
+    description: 'Batang keju gurih dengan taburan keju parut yang dipanggang hingga garing keemasan.'
   },
   {
     id: 'choco-cashew',
     name: 'Choco Cashew',
     category: 'Kue kering',
-    description: 'Kue cokelat renyah dengan kacang mete di atasnya.'
+    description: 'Kukis cokelat pekat dengan potongan mete di tengahnya. Kacang yang renyah memberi rasa gurih di setiap gigitan.'
   },
   {
     id: 'sagu-keju',
     name: 'Sagu Keju',
     category: 'Kue kering',
-    description: 'Kue sagu bertekstur ringan dengan sentuhan keju.'
+    description: 'Renyah di tepi, lalu lumer di mulut. Kue sagu berbentuk bunga ini memadukan gurihnya santan dan keju parut.'
   },
   {
     id: 'roti-tawar',
     name: 'Roti Tawar',
     category: 'Roti',
-    description: 'Roti lembut untuk dipanggang atau dipadukan dengan selai favorit.'
+    description: 'Roti tawar lembut dengan serat halus dan kulit keemasan. Iris tebal untuk roti bakar atau tipis untuk roti lapis.'
   },
   {
     id: 'roti-manis',
     name: 'Roti Manis',
     category: 'Roti',
-    description: 'Roti manis yang pas untuk teman teh atau kopi.'
+    description: 'Roti bulat empuk dengan rasa manis ringan. Ada yang polos dan ada yang bertabur meses cokelat.'
   },
   {
     id: 'salt-bread',
     name: 'Salt Bread',
     category: 'Roti',
-    description: 'Roti gulung gurih dengan taburan garam di permukaannya.'
+    description: 'Roti gulung beraroma mentega dengan taburan garam kasar. Saat hangat, bagian bawahnya renyah dan tengahnya lembut.'
   }
 ];
 
@@ -69,27 +73,3 @@ export const products: Product[] = productSeeds.map((seed) => ({
   unit: '',
   published: true
 }));
-
-export const articles: Article[] = [
-  {
-    id: 'simpan-kue',
-    question: 'Kapan kue boleh masuk stoples?',
-    answer:
-      'Tunggu sampai kue benar-benar dingin agar uapnya tidak terperangkap di dalam stoples.',
-    name: 'Menjaga kue kering tetap renyah',
-    category: 'Tips',
-    image: '/images/kaastangel.jpg',
-    description:
-      'Dinginkan kue hingga mencapai suhu ruang sebelum memasukkannya ke wadah. Uap yang terperangkap dapat membuat kue melempem.\n\nGunakan stoples bersih, kering, dan bertutup rapat. Pisahkan kue yang renyah dari kue yang lebih lembut agar teksturnya terjaga.\n\nAmbil secukupnya untuk disajikan, lalu tutup kembali stoplesnya.',
-    published: true
-  },
-  {
-    id: 'roti-panggang',
-    name: 'Roti panggang gula kayu manis',
-    category: 'Resep',
-    image: '/images/roti-tawar.jpg',
-    description:
-      'Untuk dua potong roti, siapkan 2 lembar roti tawar, 1 sdm mentega lunak, 2 sdt gula, dan sejumput kayu manis.\n\nCampur gula dan kayu manis. Olesi satu sisi setiap lembar roti dengan mentega, lalu taburi campuran gula.\n\nPanggang di wajan dengan sisi mentega menghadap ke atas. Tutup wajan dan gunakan api kecil sampai bagian bawah roti keemasan. Sajikan hangat.',
-    published: true
-  }
-];

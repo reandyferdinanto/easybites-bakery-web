@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Tips & resep',
-  description: 'Baca kumpulan tips dan resep dari dapur EasyBites.'
+  description: 'Temukan tips membuat dan menyimpan kue kering, serta resep rumahan dari nastar hingga prol roti tawar kukus.'
 };
 
 export default function JournalPage() {

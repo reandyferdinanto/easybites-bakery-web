@@ -4,7 +4,8 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { PUBLIC_DIR, UPLOADS_DIR } from '../env';
-import { fail } from '../http';
+import { fail, isRecord } from '../http';
+import { CAROUSEL_INTERVALS, defaultPhoneCarousel } from './phone-carousel';
 import {
   isArticleCategory,
   isProductCategory,
@@ -13,6 +14,8 @@ import {
   type ContentItem,
   type ContentKind,
   type HomeContent,
+  type PhoneCarouselSettings,
+  type PhoneSlideSettings,
   type Product,
   type ProductCategory
 } from './types';
@@ -22,6 +25,32 @@ function textField(value: unknown, max: number, message: string, required = true
     fail(400, message);
   }
   return value.trim();
+}
+
+function phoneSlide(value: unknown): PhoneSlideSettings {
+  if (!isRecord(value)) fail(400, 'Periksa slide ponsel.');
+  const { destination } = value;
+  if (destination !== 'Semua' && !isProductCategory(destination)) fail(400, 'Pilih tujuan tombol.');
+  return {
+    title: textField(value.title, 90, 'Periksa judul untuk ponsel.', false),
+    caption: textField(value.caption, 100, 'Periksa keterangan untuk ponsel.', false),
+    buttonLabel: textField(value.buttonLabel, 32, 'Isi teks tombol (maksimal 32 karakter).'),
+    destination
+  };
+}
+
+function phoneCarousel(value: unknown): PhoneCarouselSettings {
+  if (!isRecord(value) || typeof value.autoplay !== 'boolean') fail(400, 'Periksa pengaturan carousel.');
+  const { intervalSeconds } = value;
+  if (typeof intervalSeconds !== 'number' || !CAROUSEL_INTERVALS.some((seconds) => seconds === intervalSeconds)) {
+    fail(400, 'Pilih jeda antar-slide yang tersedia.');
+  }
+  return {
+    autoplay: value.autoplay,
+    intervalSeconds,
+    bread: phoneSlide(value.bread),
+    cookies: phoneSlide(value.cookies)
+  };
 }
 
 function imageField(value: unknown, key: string): string {
@@ -56,6 +85,9 @@ export function parseContent(
     }
 
     return {
+      phoneCarousel: raw.phoneCarousel === undefined
+        ? before?.phoneCarousel ?? defaultPhoneCarousel
+        : phoneCarousel(raw.phoneCarousel),
       title: textField(raw.title, 90, 'Periksa isian title.'),
       description: textField(raw.description, 400, 'Periksa isian description.'),
       image,

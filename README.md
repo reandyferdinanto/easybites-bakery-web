@@ -81,6 +81,10 @@ Aturan praktis saat menambah UI:
 ## Data dan sesi
 
 - `data/shop.sqlite` menyimpan katalog, artikel, beranda, resep, dan sesi admin.
+- Enam resep bawaan (termasuk resep pelengkap) berada di `src/lib/recipes/seed.ts` dan otomatis
+  dimasukkan saat database baru dibuat atau saat server pertama kali menyentuh database lama
+  melalui migrasi skema v3. Resep dengan nama yang sama atau ID yang sudah ada tidak ditimpa,
+  jadi aman dijalankan berulang kali di VPS.
 - `data/uploads/` menyimpan foto yang diunggah; disajikan melalui `/uploads/<nama>`.
 - `data/admin-key.txt` dibuat otomatis saat pertama kali berjalan, kecuali
   `EASYBITES_ADMIN_KEY` diatur. Kunci hanya disimpan sebagai hash di memori.

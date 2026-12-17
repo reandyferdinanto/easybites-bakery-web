@@ -224,6 +224,27 @@
 }
 
 /* ---------- kalkulator ---------- */
+.calculator-summary {
+  cursor: pointer;
+  list-style: none;
+  min-height: 44px;
+  border-radius: var(--r-sm);
+}
+.calculator-summary::-webkit-details-marker { display: none; }
+.calculator-summary::marker { content: ''; }
+.calculator-chevron {
+  display: inline-flex;
+  flex: none;
+  color: var(--muted);
+  transition: transform 140ms var(--ease-out), color 140ms var(--ease-out);
+}
+.calculator-chevron .icon { width: 16px; height: 16px; }
+.calculator-summary:hover .calculator-chevron { color: var(--accent-ink); }
+.calculator[open] .calculator-chevron,
+.calculator[open] .calculator-summary:hover .calculator-chevron {
+  transform: rotate(90deg);
+  color: var(--accent-ink);
+}
 .calc-readout {
   display: inline-flex;
   flex: none;
@@ -337,6 +358,50 @@
 .amounts th:first-child,
 .amounts td:first-child { width: 50%; }
 
+/* ---------- resep pelengkap ---------- */
+.subrecipe-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 18px 24px;
+  margin-top: 14px;
+}
+.subrecipe { min-width: 0; }
+.subrecipe-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.subrecipe h4 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  min-width: 0;
+  color: var(--ink);
+  font-size: .98rem;
+  font-weight: 640;
+  letter-spacing: -.02em;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.subrecipe h4::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--brand-gold);
+}
+.subrecipe-count {
+  flex: none;
+  color: var(--muted);
+  font-size: .74rem;
+  font-weight: 520;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 /* ---------- cara membuat ---------- */
 .steps {
   display: grid;
@@ -377,12 +442,15 @@
 .recipe-editor .grid { margin-bottom: 16px; }
 
 .ingredients {
+  min-width: 0;
   margin: 0 0 16px;
   padding: 12px;
+  border: 0;
   border-radius: var(--r-md);
   background: var(--field);
   box-shadow: var(--pressed-sm);
 }
+.ingredients > .hint { margin: 0 0 4px; }
 .ingredients legend {
   padding: 0 6px;
   font-size: .71rem;
@@ -403,7 +471,8 @@
   background: var(--card);
   box-shadow: var(--raised-sm);
 }
-.ingredient-row label {
+.ingredient-row label,
+.subrecipe-edit-head label {
   display: grid;
   gap: 5px;
   min-width: 0;
@@ -411,7 +480,8 @@
   font-weight: 600;
   color: var(--muted);
 }
-.ingredient-row input {
+.ingredient-row input,
+.subrecipe-edit-head input {
   width: 100%;
   min-height: 44px;
   padding: 8px 10px;
@@ -423,19 +493,41 @@
   font: inherit;
   font-size: .9rem;
 }
-.ingredient-row input:focus {
+.ingredient-row input:focus,
+.subrecipe-edit-head input:focus {
   outline: 0;
   box-shadow: var(--pressed-sm), 0 0 0 3px var(--ring);
 }
-.ingredient-row .remove-row {
+.ingredient-row .remove-row,
+.subrecipe-edit-head .remove-subrecipe {
   min-height: 44px;
   padding: 0 10px;
   color: var(--danger);
   font-size: .82rem;
 }
-.admin .ingredient-row .remove-row.plain:not(:disabled):hover {
+.admin .ingredient-row .remove-row.plain:not(:disabled):hover,
+.admin .subrecipe-edit-head .remove-subrecipe.plain:not(:disabled):hover {
   background: var(--danger-bg);
 }
+
+.subrecipe-edit {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  margin-top: 12px;
+}
+.subrecipe-edit + .subrecipe-edit {
+  padding-top: 14px;
+  box-shadow: inset 0 10px 10px -12px var(--shade-md), inset 0 1px 0 var(--glow-md);
+}
+.subrecipe-edit-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: end;
+}
+.subrecipe-edit .add-row { margin-top: 0; }
+.add-subrecipe { margin-top: 14px; }
 
 .add-row {
   justify-self: start;
@@ -465,8 +557,9 @@
     column-gap: 24px;
     align-items: start;
   }
-  .recipe-overview { grid-column: 1 / -1; }
-  .widget-method { grid-column: 1 / -1; }
+  .recipe-overview,
+  .calculator,
+  .widget-subrecipes { grid-column: 1 / -1; }
 }
 
 @media (max-width: 900px) {
@@ -579,6 +672,9 @@
   .steps li { gap: 9px; font-size: .88rem; }
   .steps li::before { width: 21px; height: 21px; font-size: .64rem; }
 
+  .subrecipe-grid { gap: 14px; margin-top: 12px; }
+  .subrecipe h4 { font-size: .94rem; }
+
   .ingredient-row {
     grid-template-columns: 1fr 1fr;
     gap: 8px;
@@ -599,5 +695,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .recipe-list-items button,
-  .presets button { transition: none; }
+  .presets button,
+  .calculator-chevron { transition: none; }
 }

@@ -3,9 +3,10 @@
 import { type FormEvent } from 'react';
 
 import { apiRequest, uploadImage } from '@/lib/client/api';
-import type { HomeContent, Revisioned } from '@/lib/content/types';
+import { PRODUCT_CATEGORIES, type HomeContent, type PhoneSlideSettings, type Revisioned } from '@/lib/content/types';
+import { CAROUSEL_INTERVALS } from '@/lib/content/phone-carousel';
 import { EditorDialog } from '@/components/ui/editor-dialog';
-import { TextAreaField, TextField } from '@/components/ui/form-fields';
+import { CheckField, SelectField, TextAreaField, TextField } from '@/components/ui/form-fields';
 import { PhotoField } from '@/components/ui/photo-field';
 import { formText, useEditorSubmit } from './use-editor-submit';
 
@@ -15,6 +16,36 @@ type HomeFormProps = {
   onSaved: (message: string) => void;
   onUnauthorized: () => void;
 };
+
+function PhoneSlideFields({ prefix, settings, title }: {
+  prefix: string;
+  settings: PhoneSlideSettings;
+  title: string;
+}) {
+  return (
+    <>
+      <TextAreaField name={`${prefix}-title`} label="Judul khusus ponsel" maxLength={90} rows={2}
+        defaultValue={settings.title} placeholder={title} hint="Kosongkan untuk memakai judul slide di atas." />
+      <TextField wide name={`${prefix}-caption`} label="Keterangan singkat di ponsel (opsional)"
+        maxLength={100} defaultValue={settings.caption} />
+      <TextField name={`${prefix}-button`} label="Teks tombol di ponsel" required maxLength={32}
+        defaultValue={settings.buttonLabel} />
+      <SelectField name={`${prefix}-destination`} label="Tujuan tombol di ponsel" defaultValue={settings.destination}>
+        <option value="Semua">Semua produk</option>
+        {PRODUCT_CATEGORIES.map((name) => <option key={name}>{name}</option>)}
+      </SelectField>
+    </>
+  );
+}
+
+function readPhoneSlide(data: FormData, prefix: string) {
+  return {
+    title: formText(data, `${prefix}-title`),
+    caption: formText(data, `${prefix}-caption`),
+    buttonLabel: formText(data, `${prefix}-button`),
+    destination: formText(data, `${prefix}-destination`)
+  };
+}
 
 export function HomeForm({ item, onClose, onSaved, onUnauthorized }: HomeFormProps) {
   const { saving, error, submit } = useEditorSubmit({ onSaved, onUnauthorized });
@@ -38,6 +69,12 @@ export function HomeForm({ item, onClose, onSaved, onUnauthorized }: HomeFormPro
         breadTitle: formText(data, 'breadTitle'),
         breadDescription: formText(data, 'breadDescription'),
         breadImage,
+        phoneCarousel: {
+          autoplay: data.has('phoneAutoplay'),
+          intervalSeconds: Number(formText(data, 'phoneInterval')),
+          bread: readPhoneSlide(data, 'phoneBread'),
+          cookies: readPhoneSlide(data, 'phoneCookies')
+        },
         rev: item.rev
       };
 
@@ -84,6 +121,7 @@ export function HomeForm({ item, onClose, onSaved, onUnauthorized }: HomeFormPro
             defaultValue={item.instagram}
           />
           <PhotoField name="photo" label="Foto kue kering" currentImage={item.image} />
+          <PhoneSlideFields prefix="phoneCookies" settings={item.phoneCarousel.cookies} title={item.title} />
         </div>
       </fieldset>
 
@@ -111,6 +149,18 @@ export function HomeForm({ item, onClose, onSaved, onUnauthorized }: HomeFormPro
             label="Foto roti"
             currentImage={item.breadImage}
           />
+          <PhoneSlideFields prefix="phoneBread" settings={item.phoneCarousel.bread} title={item.breadTitle} />
+        </div>
+      </fieldset>
+      <fieldset className="group">
+        <legend>Carousel ponsel</legend>
+        <div className="grid">
+          <CheckField name="phoneAutoplay" label="Ganti slide otomatis" defaultChecked={item.phoneCarousel.autoplay} />
+          <SelectField name="phoneInterval" label="Jeda antar-slide" defaultValue={item.phoneCarousel.intervalSeconds}>
+            {CAROUSEL_INTERVALS.map((seconds) => (
+              <option key={seconds} value={seconds}>{seconds.toLocaleString('id-ID')} detik</option>
+            ))}
+          </SelectField>
         </div>
       </fieldset>
     </EditorDialog>

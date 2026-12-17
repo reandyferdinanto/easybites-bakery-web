@@ -76,6 +76,15 @@
 
   /* Type and geometry */
   --heading: var(--font-geist), 'Segoe UI', Arial, sans-serif;
+  /* Mobile type ramp. The shop and the dashboard read as one product, so the
+     phone layout takes its six sizes from here instead of one-off clamps.
+     Desktop keeps the area-specific heading sizes. */
+  --type-display: 1.7rem;
+  --type-title: 1.35rem;
+  --type-heading: 1.08rem;
+  --type-body: .94rem;
+  --type-small: .82rem;
+  --type-caption: .72rem;
   --r-sm: 12px;
   --r-md: 18px;
   --r-lg: 24px;

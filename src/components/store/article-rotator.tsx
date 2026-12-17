@@ -22,10 +22,12 @@ export function ArticleRotator({ articles, emptyMessage }: ArticleRotatorProps) 
   const [active, setActive] = useState(0);
   const [selected, setSelected] = useState<Article | null>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
 
   const count = articles.length;
   const index = count > 0 ? active % count : 0;
-  const autoPlaying = count > 1 && !reducedMotion;
+  const autoPlaying = count > 1 && !reducedMotion && !hovered && !focused && !selected;
 
   useEffect(() => {
     const media = window.matchMedia(REDUCED_MOTION);
@@ -56,8 +58,12 @@ export function ArticleRotator({ articles, emptyMessage }: ArticleRotatorProps) 
       <div
         className="article-rotator"
         role="region"
-        aria-roledescription="carousel"
+        aria-roledescription="karusel"
         aria-label="Tips dan resep"
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        onPointerEnter={() => setHovered(true)}
+        onPointerLeave={() => setHovered(false)}
       >
         <div
           className="article-grid article-rotator-grid"
@@ -94,27 +100,31 @@ export function ArticleRotator({ articles, emptyMessage }: ArticleRotatorProps) 
             <button
               type="button"
               className="rotator-btn rotator-prev"
-              aria-label="Tips sebelumnya"
+              aria-label="Artikel sebelumnya"
               onClick={() => goTo(index - 1)}
             >
               <Icon name="chevron-right" />
             </button>
-            <div className="rotator-dots" role="group" aria-label="Pilih tips">
-              {articles.map((article, i) => (
-                <button
-                  key={article.id}
-                  type="button"
-                  className="rotator-dot"
-                  aria-label={`Tampilkan ${articleTitle(article)}`}
-                  aria-current={i === index ? 'true' : undefined}
-                  onClick={() => goTo(i)}
-                />
-              ))}
-            </div>
+            {count > 5 ? (
+              <span className="rotator-count">{index + 1} dari {count}</span>
+            ) : (
+              <div className="rotator-dots" role="group" aria-label="Pilih artikel">
+                {articles.map((article, i) => (
+                  <button
+                    key={article.id}
+                    type="button"
+                    className="rotator-dot"
+                    aria-label={`Tampilkan ${articleTitle(article)}`}
+                    aria-current={i === index ? 'true' : undefined}
+                    onClick={() => goTo(i)}
+                  />
+                ))}
+              </div>
+            )}
             <button
               type="button"
               className="rotator-btn"
-              aria-label="Tips berikutnya"
+              aria-label="Artikel berikutnya"
               onClick={() => goTo(index + 1)}
             >
               <Icon name="chevron-right" />

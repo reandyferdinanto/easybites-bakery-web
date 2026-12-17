@@ -15,6 +15,12 @@ type Row = {
   unit: string;
 };
 
+type SubRecipeDraft = {
+  key: number;
+  name: string;
+  rows: Row[];
+};
+
 type RecipeEditorProps = {
   recipe: RevisionedRecipe | null;
   onClose: () => void;
@@ -24,6 +30,7 @@ type RecipeEditorProps = {
 };
 
 const UNITS = ['g', 'kg', 'ml', 'L', 'butir', 'sdt', 'sdm', 'buah'];
+const MAX_SUB_RECIPES = 20;
 
 export function RecipeEditor({
   recipe,
@@ -33,13 +40,6 @@ export function RecipeEditor({
   onUnauthorized
 }: RecipeEditorProps) {
   const counter = useRef(0);
-  const [rows, setRows] = useState<Row[]>(() =>
-    recipe && recipe.ingredients.length
-      ? recipe.ingredients.map((ingredient) => makeRow(ingredient))
-      : [makeRow()]
-  );
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState('');
 
   function makeRow(ingredient?: Ingredient): Row {
     return {
@@ -49,6 +49,19 @@ export function RecipeEditor({
       unit: ingredient?.unit ?? 'g'
     };
   }
+
+  const [rows, setRows] = useState<Row[]>(() =>
+    recipe && recipe.ingredients.length ? recipe.ingredients.map(makeRow) : [makeRow()]
+  );
+  const [subRecipes, setSubRecipes] = useState<SubRecipeDraft[]>(() =>
+    (recipe?.subRecipes ?? []).map((sub) => ({
+      key: counter.current++,
+      name: sub.name,
+      rows: sub.ingredients.length ? sub.ingredients.map(makeRow) : [makeRow()]
+    }))
+  );
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
 
   function updateRow(key: number, patch: Partial<Row>) {
     setRows((current) =>
@@ -70,6 +83,71 @@ export function RecipeEditor({
     setRows((current) => (current.length === 1 ? current : current.filter((row) => row.key !== key)));
     requestAnimationFrame(() => {
       document.querySelector<HTMLButtonElement>('.add-row')?.focus();
+    });
+  }
+
+  function updateSubName(key: number, name: string) {
+    setSubRecipes((current) =>
+      current.map((sub) => (sub.key === key ? { ...sub, name } : sub))
+    );
+  }
+
+  function updateSubRow(subKey: number, rowKey: number, patch: Partial<Row>) {
+    setSubRecipes((current) =>
+      current.map((sub) =>
+        sub.key === subKey
+          ? {
+              ...sub,
+              rows: sub.rows.map((row) => (row.key === rowKey ? { ...row, ...patch } : row))
+            }
+          : sub
+      )
+    );
+  }
+
+  function addSubRecipe() {
+    const sub: SubRecipeDraft = { key: counter.current++, name: '', rows: [makeRow()] };
+    setSubRecipes((current) => [...current, sub]);
+    requestAnimationFrame(() => {
+      document
+        .querySelector<HTMLInputElement>(`[data-sub-key="${sub.key}"] .subrecipe-name`)
+        ?.focus();
+    });
+  }
+
+  function removeSubRecipe(key: number) {
+    setSubRecipes((current) => current.filter((sub) => sub.key !== key));
+    requestAnimationFrame(() => {
+      document.querySelector<HTMLButtonElement>('.add-subrecipe')?.focus();
+    });
+  }
+
+  function addSubRow(subKey: number) {
+    const row = makeRow();
+    setSubRecipes((current) =>
+      current.map((sub) => (sub.key === subKey ? { ...sub, rows: [...sub.rows, row] } : sub))
+    );
+    requestAnimationFrame(() => {
+      document
+        .querySelector<HTMLInputElement>(`[data-row-key="${row.key}"] .ingredient-name`)
+        ?.focus();
+    });
+  }
+
+  function removeSubRow(subKey: number, rowKey: number) {
+    setSubRecipes((current) =>
+      current.map((sub) =>
+        sub.key === subKey
+          ? {
+              ...sub,
+              rows:
+                sub.rows.length === 1 ? sub.rows : sub.rows.filter((row) => row.key !== rowKey)
+            }
+          : sub
+      )
+    );
+    requestAnimationFrame(() => {
+      document.querySelector<HTMLButtonElement>(`[data-sub-key="${subKey}"] .add-row`)?.focus();
     });
   }
 
@@ -114,12 +192,47 @@ export function RecipeEditor({
       return;
     }
 
+    for (let subIndex = 0; subIndex < subRecipes.length; subIndex += 1) {
+      const sub = subRecipes[subIndex];
+      const subName = sub.name.trim();
+      if (!subName) {
+        setError(`Isi nama resep pelengkap ke-${subIndex + 1}.`);
+        document
+          .querySelector<HTMLInputElement>(`[data-sub-key="${sub.key}"] .subrecipe-name`)
+          ?.focus();
+        return;
+      }
+      const badSubRow = sub.rows.findIndex((row) => {
+        const amount = parseDecimal(row.amount);
+        return !Number.isFinite(amount) || amount <= 0;
+      });
+      if (badSubRow >= 0) {
+        setError(
+          `Jumlah bahan ke-${badSubRow + 1} pada resep pelengkap "${subName}" harus lebih dari nol.`
+        );
+        document
+          .querySelector<HTMLInputElement>(
+            `[data-row-key="${sub.rows[badSubRow].key}"] .ingredient-amount`
+          )
+          ?.focus();
+        return;
+      }
+    }
+
     const payload = {
       name,
       ingredients: rows.map((row) => ({
         name: row.name.trim(),
         amount: parseDecimal(row.amount),
         unit: row.unit.trim()
+      })),
+      subRecipes: subRecipes.map((sub) => ({
+        name: sub.name.trim(),
+        ingredients: sub.rows.map((row) => ({
+          name: row.name.trim(),
+          amount: parseDecimal(row.amount),
+          unit: row.unit.trim()
+        }))
       })),
       steps,
       temperature,
@@ -240,6 +353,113 @@ export function RecipeEditor({
           disabled={rows.length >= 100}
         >
           Tambah bahan
+        </button>
+      </fieldset>
+
+      <fieldset className="ingredients">
+        <legend>Resep pelengkap</legend>
+        <p className="hint">
+          Untuk topping, olesan, isian, atau taburan. Tampil terpisah di bawah resep.
+        </p>
+        {subRecipes.map((sub, subIndex) => {
+          const label = sub.name.trim() || `pelengkap ke-${subIndex + 1}`;
+          return (
+            <div className="subrecipe-edit" key={sub.key} data-sub-key={sub.key}>
+              <div className="subrecipe-edit-head">
+                <label>
+                  Nama resep pelengkap
+                  <input
+                    className="subrecipe-name"
+                    maxLength={100}
+                    required
+                    placeholder="Misalnya, Olesan"
+                    aria-label={`Nama resep pelengkap ke-${subIndex + 1}`}
+                    value={sub.name}
+                    onChange={(event) => updateSubName(sub.key, event.target.value)}
+                  />
+                </label>
+                <button
+                  type="button"
+                  className="plain remove-subrecipe"
+                  aria-label={`Hapus resep pelengkap ${label}`}
+                  onClick={() => removeSubRecipe(sub.key)}
+                >
+                  Hapus
+                </button>
+              </div>
+              <div className="ingredient-rows">
+                {sub.rows.map((row, rowIndex) => (
+                  <div className="ingredient-row" key={row.key} data-row-key={row.key}>
+                    <label>
+                      Nama bahan
+                      <input
+                        className="ingredient-name"
+                        maxLength={100}
+                        required
+                        aria-label={`Nama bahan ke-${rowIndex + 1} untuk ${label}`}
+                        value={row.name}
+                        onChange={(event) =>
+                          updateSubRow(sub.key, row.key, { name: event.target.value })
+                        }
+                      />
+                    </label>
+                    <label>
+                      Jumlah
+                      <input
+                        className="ingredient-amount"
+                        inputMode="decimal"
+                        required
+                        aria-label={`Jumlah bahan ke-${rowIndex + 1} untuk ${label}`}
+                        value={row.amount}
+                        onChange={(event) =>
+                          updateSubRow(sub.key, row.key, { amount: event.target.value })
+                        }
+                      />
+                    </label>
+                    <label>
+                      Satuan
+                      <input
+                        className="ingredient-unit"
+                        maxLength={30}
+                        list="units"
+                        required
+                        aria-label={`Satuan bahan ke-${rowIndex + 1} untuk ${label}`}
+                        value={row.unit}
+                        onChange={(event) =>
+                          updateSubRow(sub.key, row.key, { unit: event.target.value })
+                        }
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      className="plain remove-row"
+                      aria-label={`Hapus bahan ke-${rowIndex + 1} untuk ${label}`}
+                      disabled={sub.rows.length === 1}
+                      onClick={() => removeSubRow(sub.key, row.key)}
+                    >
+                      Hapus
+                    </button>
+                  </div>
+                ))}
+              </div>
+              <button
+                type="button"
+                className="add-row"
+                onClick={() => addSubRow(sub.key)}
+                disabled={sub.rows.length >= 100}
+              >
+                Tambah bahan
+              </button>
+            </div>
+          );
+        })}
+        <button
+          type="button"
+          className="add-row add-subrecipe"
+          onClick={addSubRecipe}
+          disabled={subRecipes.length >= MAX_SUB_RECIPES}
+        >
+          Tambah resep pelengkap
         </button>
       </fieldset>
 

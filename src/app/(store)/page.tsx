@@ -3,6 +3,7 @@ import Link from 'next/link';
 
 import { ArticleList } from '@/components/store/article-list';
 import { HeroCarousel } from '@/components/store/hero-carousel';
+import { PhoneHeroCarousel } from '@/components/store/phone-hero-carousel';
 import { HomeProducts } from '@/components/store/home-products';
 import { Icon } from '@/components/ui/icon';
 import { getPublicSnapshot } from '@/lib/content/queries';
@@ -12,7 +13,7 @@ export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   description:
-    'Jelajahi pilihan kue kering dan roti rumahan EasyBites, serta tips dan resep dari dapur.'
+    'Pilih nastar, kaastangel, sagu keju, kukis cokelat mete, dan roti EasyBites. Temukan juga tips dan resep kue rumahan.'
 };
 
 export default function HomePage() {
@@ -22,6 +23,7 @@ export default function HomePage() {
   return (
     <main className="wrap home-layout" id="utama" tabIndex={-1}>
       <HeroCarousel home={home} />
+      <PhoneHeroCarousel home={home} />
 
       <nav className="home-categories" aria-label="Kategori panggangan">
         {(['Kue kering', 'Roti'] as const).map((category) => (

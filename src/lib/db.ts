@@ -3,8 +3,10 @@ import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 
+import { refreshCatalogContent } from './content/refresh-catalog';
 import { articles as seedArticles, home as seedHome, products as seedProducts } from './content/seed';
 import { DATABASE_FILE, UPLOADS_DIR } from './env';
+import { recipeSeeds } from './recipes/seed';
 
 /**
  * One SQLite connection per server process. The connection is created lazily
@@ -12,7 +14,7 @@ import { DATABASE_FILE, UPLOADS_DIR } from './env';
  */
 let connection: DatabaseSync | null = null;
 
-const SCHEMA_VERSION = 1;
+const SCHEMA_VERSION = 3;
 
 export function getDb(): DatabaseSync {
   if (connection) return connection;
@@ -70,6 +72,8 @@ function seedFirstRun(db: DatabaseSync) {
     for (const article of seedArticles) {
       insert.run('articles', article.id, JSON.stringify(article));
     }
+    seedRecipeEntries(db);
+    setMeta(db, 'schema_version', String(SCHEMA_VERSION));
     db.exec('COMMIT');
   } catch (error) {
     db.exec('ROLLBACK');
@@ -88,6 +92,34 @@ function setMeta(db: DatabaseSync, key: string, value: string) {
   db.prepare(
     'INSERT INTO app_meta(key, value) VALUES(?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value'
   ).run(key, value);
+}
+
+/**
+ * Inserts the built-in recipes when both their id and name are missing.
+ * Safe to call on every migration: owner edits are never overwritten and
+ * databases that already hold a recipe with the same name are left alone.
+ */
+function seedRecipeEntries(db: DatabaseSync) {
+  const existing = db
+    .prepare("SELECT payload FROM entry WHERE kind = 'recipes'")
+    .all() as Array<{ payload: string }>;
+  const names = new Set<string>();
+  for (const row of existing) {
+    try {
+      const payload = JSON.parse(row.payload) as { name?: unknown };
+      if (typeof payload.name === 'string') names.add(payload.name);
+    } catch {
+      // Ignore malformed rows; validation elsewhere reports them.
+    }
+  }
+
+  const insert = db.prepare(
+    "INSERT INTO entry(kind, id, payload, rev) VALUES('recipes', ?, ?, 1) ON CONFLICT(kind, id) DO NOTHING"
+  );
+  for (const recipe of recipeSeeds) {
+    if (names.has(recipe.name)) continue;
+    insert.run(recipe.id, JSON.stringify(recipe));
+  }
 }
 
 /**
@@ -145,6 +177,8 @@ function migrate(db: DatabaseSync) {
       }
     }
 
+    if (current < 2) refreshCatalogContent(db);
+    if (current < 3) seedRecipeEntries(db);
     setMeta(db, 'schema_version', String(SCHEMA_VERSION));
     db.exec('COMMIT');
   } catch (error) {

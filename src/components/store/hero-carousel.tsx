@@ -66,7 +66,6 @@ export function HeroCarousel({ home }: { home: HomeContent }) {
     <section
       className="hero"
       aria-label="Pilihan panggangan"
-      aria-roledescription="karusel"
       onPointerDown={handlePointerDown}
       onPointerCancel={() => {
         gesture.current = null;
@@ -123,7 +122,7 @@ export function HeroCarousel({ home }: { home: HomeContent }) {
         </div>
 
         <div className="cover-photo">
-          <img key={slide.image} src={slide.image} alt="" fetchPriority="high" />
+          <img key={slide.image} src={slide.image} alt="" loading="lazy" fetchPriority="high" />
         </div>
       </div>
     </section>

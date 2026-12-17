@@ -132,7 +132,8 @@ export function ArticleForm({ item, onClose, onSaved, onUnauthorized }: ArticleF
           />
         </div>
         <p className="hint">
-          Beranda menampilkan artikel tayang terbaru yang punya pertanyaan dan jawaban.
+          Semua artikel yang tayang muncul bergantian di beranda. Jika kolom ini kosong,
+          beranda menampilkan judul dan baris pertama artikel.
         </p>
       </fieldset>
 

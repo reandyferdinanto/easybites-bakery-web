@@ -4,7 +4,7 @@ import { useState } from 'react';
 
 import { ArticleRotator } from './article-rotator';
 import { DetailDialog } from './detail-dialog';
-import type { Article } from '@/lib/content/types';
+import { ARTICLE_CATEGORIES, type Article, type ArticleCategory } from '@/lib/content/types';
 
 type ArticleListProps = {
   articles: Article[];
@@ -13,11 +13,40 @@ type ArticleListProps = {
 };
 
 export function ArticleList({ articles, variant, emptyMessage }: ArticleListProps) {
-  if (variant === 'home') {
-    return <ArticleRotator articles={articles} emptyMessage={emptyMessage} />;
-  }
+  const [filter, setFilter] = useState<ArticleCategory | 'Semua'>('Semua');
+  const groups = {
+    Semua: articles,
+    Tips: articles.filter((item) => item.category === 'Tips'),
+    Resep: articles.filter((item) => item.category === 'Resep')
+  };
+  const canFilter = groups.Tips.length > 0 && groups.Resep.length > 0;
+  const active = canFilter ? filter : 'Semua';
+  const visible = groups[active];
 
-  return <ArticleGrid articles={articles} emptyMessage={emptyMessage} />;
+  return (
+    <>
+      {canFilter && (
+        <div className="slide-switch article-filter" role="group" aria-label="Kategori artikel">
+          {(['Semua', ...ARTICLE_CATEGORIES] as const).map((category) => (
+            <button
+              key={category}
+              type="button"
+              aria-pressed={active === category}
+              onClick={() => setFilter(category)}
+            >
+              {category}
+              {category !== 'Semua' && ` (${groups[category].length})`}
+            </button>
+          ))}
+        </div>
+      )}
+      {variant === 'home' ? (
+        <ArticleRotator key={active} articles={visible} emptyMessage={emptyMessage} />
+      ) : (
+        <ArticleGrid articles={visible} emptyMessage={emptyMessage} />
+      )}
+    </>
+  );
 }
 
 function ArticleGrid({ articles, emptyMessage }: { articles: Article[]; emptyMessage: string }) {
