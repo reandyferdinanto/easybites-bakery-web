@@ -75,7 +75,31 @@ main[tabindex="-1"]:focus-visible { outline: none; }
   box-shadow: var(--pressed);
   transition-duration: 0s;
 }
-.primary, .cherry, .sunshine { color: var(--on-action); background: var(--action-bg); }
+.primary, .cherry, .sunshine {
+  position: relative;
+  padding: 9px 19px 13px;
+  color: var(--action-ink);
+  background: var(--action-bg);
+}
+.primary::after,
+.cherry::after,
+.sunshine::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  width: 22px;
+  height: 3px;
+  border-radius: var(--r-pill);
+  background: var(--action-line);
+  transform: translateX(-50%);
+  transition: transform 140ms var(--ease-out);
+}
+@media (hover: hover) {
+  :root .button:is(.primary, .cherry, .sunshine):not(:disabled, [aria-disabled="true"], [aria-busy="true"]):hover::after {
+    transform: translateX(-50%) scaleX(1.3);
+  }
+}
 .secondary { color: var(--ink); background: var(--surface-2); }
 
 /* Small clear button used by both search fields. The 30px visual dot gets a
@@ -151,4 +175,7 @@ body:has(dialog[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   dialog[open] { animation: none; }
+  .primary::after,
+  .cherry::after,
+  .sunshine::after { transition: none; }
 }

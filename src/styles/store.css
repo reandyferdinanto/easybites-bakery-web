@@ -466,8 +466,6 @@
   [data-page="home"] .nav { padding: 14px 2px 18px; row-gap: 14px; }
   [data-page="home"] .nav > .primary {
     --action-bg: var(--surface);
-    --action-bg-hover: var(--surface-2);
-    --on-action: var(--accent-ink);
     border-radius: var(--r-md);
   }
   [data-page="home"] .nav > .primary .icon { color: var(--accent-ink); }
@@ -529,7 +527,7 @@
     line-height: 1.04;
     letter-spacing: -.045em;
   }
-  .phone-hero-copy .button { max-width: 100%; overflow-wrap: anywhere; border-radius: var(--r-sm); box-shadow: none; }
+  .phone-hero-copy .button { max-width: 100%; overflow-wrap: anywhere; border-radius: var(--r-sm); }
   .phone-hero-controls { display: flex; gap: 2px; align-items: center; padding-left: 4px; }
   .phone-hero-controls button {
     display: inline-flex; align-items: center; justify-content: center; gap: 6px;
@@ -560,7 +558,11 @@
     font-size: var(--type-body);
     font-weight: 620;
   }
-  .phone-filters button[aria-pressed="true"] { color: var(--on-action); background: var(--action-bg); }
+  .phone-filters button[aria-pressed="true"] {
+    color: var(--action-ink);
+    background: var(--tint);
+    box-shadow: var(--pressed-sm);
+  }
   .phone-products { padding: 3px 13px; }
   .phone-product {
     display: grid;
