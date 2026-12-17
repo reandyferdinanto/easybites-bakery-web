@@ -72,7 +72,6 @@ export function resolveOrderPhase(order: OrderSettings, now = new Date()): Order
 export type OrderCopy = {
   label: string;
   title: string;
-  shortTitle: string;
   note: string;
   cta: string;
   shortCta: string;
@@ -96,8 +95,7 @@ export function orderCopy(order: OrderSettings, phase: OrderPhase): OrderCopy {
   if (phase === 'open') {
     return {
       label: ORDER_STATUS_LABELS.open,
-      title: batch || 'Order sedang dibuka',
-      shortTitle:
+      title:
         batch ||
         (order.slots !== null
           ? `${order.slots.toLocaleString('id-ID')} slot tersisa`
@@ -116,8 +114,7 @@ export function orderCopy(order: OrderSettings, phase: OrderPhase): OrderCopy {
   if (phase === 'scheduled') {
     return {
       label: ORDER_STATUS_LABELS.scheduled,
-      title: batch || 'Batch berikutnya',
-      shortTitle: batch || (shortOpens ? `Dibuka ${shortOpens}` : 'Segera dibuka'),
+      title: batch || (shortOpens ? `Dibuka ${shortOpens}` : 'Segera dibuka'),
       note:
         note ||
         (opens
@@ -132,11 +129,8 @@ export function orderCopy(order: OrderSettings, phase: OrderPhase): OrderCopy {
   if (phase === 'full') {
     return {
       label: ORDER_STATUS_LABELS.full,
-      title: batch || 'Batch ini sudah penuh',
-      shortTitle: batch || 'Kuota habis',
-      note:
-        note ||
-        'Masuk waitlist untuk kabar batch berikutnya. Katalog dan resep tetap bisa dijelajahi.',
+      title: batch || 'Kuota habis',
+      note: note || 'Masuk waitlist untuk kabar batch berikutnya.',
       cta: 'Masuk waitlist',
       shortCta: 'Waitlist',
       headerCta: 'Waitlist'
@@ -145,9 +139,8 @@ export function orderCopy(order: OrderSettings, phase: OrderPhase): OrderCopy {
 
   return {
     label: ORDER_STATUS_LABELS.closed,
-    title: batch || 'Batch berikutnya sedang disiapkan',
-    shortTitle: batch || 'Batch berikutnya',
-    note: note || 'Pesanan besar tetap bisa diajukan. Katalog dan resep tetap bisa dijelajahi.',
+    title: batch || 'Tunggu kami di batch berikutnya',
+    note: note || 'Pesanan besar tetap bisa diajukan lewat Instagram.',
     cta: 'Tanya kami',
     shortCta: 'Tanya',
     headerCta: 'Tanya via IG'

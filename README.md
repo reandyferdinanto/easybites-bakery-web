@@ -102,7 +102,7 @@ header menjelaskan batch mana yang sedang berjalan. Empat status tersedia di tab
 
 | Status | Yang tampil di toko |
 | --- | --- |
-| Tutup | "Order belum dibuka" + tombol tanya pesanan besar |
+| Tutup | "Order belum dibuka" + "Tunggu kami di batch berikutnya" + tombol tanya kami |
 | Terjadwal | "Batch terjadwal", tanggal buka, tombol pengingat |
 | Buka | "Order dibuka", sisa slot dan tanggal tutup, tombol pesan via Instagram |
 | Penuh | "Batch penuh", ajakan masuk waitlist |
@@ -118,8 +118,9 @@ header menjelaskan batch mana yang sedang berjalan. Empat status tersedia di tab
   strip selalu tersedia. Ini jalur kedua di samping batch reguler.
 - Tombol admin berada di tab **Status order** pada `/admin`, lengkap dengan pratinjau strip dan
   ringkasan nilai tersimpan. Bila tanggal batch mengubah tampilan, pratinjau menjelaskan alasannya.
-- Di ponsel strip memadat jadi satu bar setinggi navbar: label status, nama batch atau sisa slot,
-  dan satu tombol pendek. Catatan lengkapnya tetap ada di DOM dan dibacakan pembaca layar.
+- Strip selalu berupa satu bar ringkas setinggi navbar di semua ukuran layar: label status, nama
+  batch atau sisa slot, dan satu tombol; di ponsel tombolnya memendek (Tanya/Pesan/Ingatkan/
+  Waitlist). Catatan lengkapnya tetap ada di DOM dan dibacakan pembaca layar.
 
 ## Halaman dan API
 

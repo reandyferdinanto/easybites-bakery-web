@@ -125,42 +125,57 @@ main[tabindex="-1"]:focus-visible { outline: none; }
 
 /* Order-status strip. The storefront renders it under the header and the
    admin uses the same surface as a live preview, so the block lives with the
-   shared primitives instead of one area's stylesheet. */
+   shared primitives instead of one area's stylesheet. Every viewport gets one
+   slim bar at navbar height: action-ink text on frosted peach glass, lit and
+   shaded by the neumorphic tokens. The note stays in the DOM for screen readers. */
 .order-banner {
+  position: relative;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 10px 16px;
-  padding: 12px 16px;
-  border-radius: var(--r-lg);
-  background: var(--surface);
-  box-shadow: var(--raised-sm);
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: var(--r-pill);
+  background:
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--surface-2) 82%, transparent),
+      color-mix(in srgb, var(--peach) 64%, transparent)
+    );
+  box-shadow:
+    var(--raised),
+    inset 0 1px 0 var(--glow-lg),
+    inset 0 0 0 1px color-mix(in srgb, var(--glow-lg) 75%, transparent),
+    0 10px 20px -15px color-mix(in srgb, var(--accent) 80%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(1.45);
+  backdrop-filter: blur(16px) saturate(1.45);
 }
 .order-banner-disc {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: var(--r-md);
-  background: var(--tint-soft);
-  box-shadow: var(--pressed-sm);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--tint) 78%, transparent);
+  box-shadow: inset 1px 1px 4px var(--inset-shade-sm), inset -1px -1px 4px var(--glow-lg);
   color: var(--accent-ink);
 }
-.order-banner-disc .icon { width: 20px; height: 20px; }
-.order-banner-copy { display: grid; gap: 1px; min-width: 0; }
+.order-banner-disc .icon { width: 18px; height: 18px; }
+.order-banner-copy { display: grid; gap: 0; min-width: 0; }
+.order-banner-eyebrow,
+.order-banner-title,
+.order-banner[data-phase="closed"] .order-banner-eyebrow,
+.order-banner[data-phase="full"] .order-banner-eyebrow { color: var(--action-ink); }
 .order-banner-eyebrow {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: var(--accent-ink);
-  font-size: .71rem;
+  font-size: .62rem;
   font-weight: 700;
-  letter-spacing: .12em;
+  letter-spacing: .1em;
   line-height: 1.3;
   text-transform: uppercase;
 }
-.order-banner[data-phase="closed"] .order-banner-eyebrow,
-.order-banner[data-phase="full"] .order-banner-eyebrow { color: var(--ink-soft); }
 .order-dot {
   width: 7px;
   height: 7px;
@@ -172,144 +187,63 @@ main[tabindex="-1"]:focus-visible { outline: none; }
 .order-banner[data-phase="open"] .order-banner-disc { background: var(--tint); }
 .order-banner[data-phase="open"] .order-dot { background: var(--accent); }
 .order-banner-title {
-  font-size: .95rem;
-  font-weight: 620;
-  line-height: 1.35;
-  letter-spacing: -.01em;
-  overflow-wrap: anywhere;
+  font-size: .81rem;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .order-banner-note {
-  color: var(--muted);
-  font-size: .82rem;
-  line-height: 1.45;
-  overflow-wrap: anywhere;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 .order-banner-actions {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  flex-wrap: wrap;
-  gap: 4px 10px;
+  gap: 0;
 }
 .order-banner-cta {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  justify-content: center;
+  gap: 5px;
   min-height: 44px;
-  padding: 6px 14px;
+  padding: 6px 12px;
   border-radius: var(--r-pill);
-  background: var(--surface-2);
+  background: var(--action-bg);
   box-shadow: var(--raised-sm);
-  color: var(--accent-ink);
-  font-size: .86rem;
+  color: var(--action-ink);
+  font-size: .81rem;
   font-weight: 620;
   white-space: nowrap;
   transition: background-color 140ms var(--ease-out), box-shadow 140ms var(--ease-out), color 140ms var(--ease-out);
 }
 .order-banner-cta .icon { width: 15px; height: 15px; }
 .order-cta-short { display: none; }
-.order-title-short { display: none; }
-.order-banner-more {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 4px 8px;
-  color: var(--ink-soft);
-  font-size: .84rem;
-  font-weight: 560;
-  white-space: nowrap;
-  text-decoration: underline;
-  text-decoration-color: var(--line-strong);
-  text-underline-offset: 3px;
-}
 @media (hover: hover) {
   .order-banner-cta:hover {
     background: var(--tint);
     box-shadow: var(--raised);
     color: var(--accent-ink);
   }
-  .order-banner-more:hover { color: var(--accent-ink); text-decoration-color: var(--accent); }
 }
 .order-banner-cta:active { box-shadow: var(--pressed-sm); }
 @media (max-width: 760px) {
-  /* Phones get a single slim bar: the height of the site navbar, tinted like
-     frosted peach glass but lit and shaded with the same neumorphic tokens as
-     the rest of the shop. The note stays in the DOM for screen readers. */
-  .order-banner {
-    position: relative;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: 8px;
-    padding: 7px 9px;
-    border-radius: var(--r-pill);
-    background:
-      linear-gradient(
-        135deg,
-        color-mix(in srgb, var(--surface-2) 82%, transparent),
-        color-mix(in srgb, var(--peach) 64%, transparent)
-      );
-    box-shadow:
-      var(--raised),
-      inset 0 1px 0 var(--glow-lg),
-      inset 0 0 0 1px color-mix(in srgb, var(--glow-lg) 75%, transparent),
-      0 10px 20px -15px color-mix(in srgb, var(--accent) 80%, transparent);
-    -webkit-backdrop-filter: blur(16px) saturate(1.45);
-    backdrop-filter: blur(16px) saturate(1.45);
-  }
-  .order-banner-disc {
-    width: 34px;
-    height: 34px;
-    margin-top: 0;
-    border-radius: 50%;
-    background: color-mix(in srgb, var(--tint) 78%, transparent);
-    box-shadow: inset 1px 1px 4px var(--inset-shade-sm), inset -1px -1px 4px var(--glow-lg);
-  }
-  .order-banner-disc .icon { width: 18px; height: 18px; }
-  .order-banner-copy { gap: 0; }
-  .order-banner-eyebrow,
-  .order-banner-title,
-  .order-banner[data-phase="closed"] .order-banner-eyebrow,
-  .order-banner[data-phase="full"] .order-banner-eyebrow { color: var(--action-ink); }
-  .order-banner-eyebrow { font-size: .62rem; letter-spacing: .1em; }
-  .order-banner-title {
-    font-size: .81rem;
-    font-weight: 600;
-    line-height: 1.3;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .order-banner-note {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    padding: 0;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-  .order-banner-actions {
-    grid-column: auto;
-    justify-content: flex-end;
-    gap: 0;
-  }
-  .order-banner-more { display: none; }
-  .order-banner-cta {
-    min-height: 44px;
-    padding: 6px 12px;
-    gap: 5px;
-    background: var(--action-bg);
-    color: var(--action-ink);
-    font-size: .81rem;
-  }
   .order-cta-long { display: none; }
   .order-cta-short { display: inline; }
-  .order-title-long { display: none; }
-  .order-title-short { display: inline; }
 }
 @media (max-width: 360px) {
   .order-banner { padding: 6px 7px; }
   .order-banner-disc { width: 32px; height: 32px; }
+  .order-banner-title { white-space: normal; line-height: 1.25; }
   .order-banner-cta { padding: 6px 10px; }
 }
 

@@ -1,7 +1,5 @@
 'use client';
 
-import Link from 'next/link';
-
 import { Icon } from '@/components/ui/icon';
 import { orderCopy } from '@/lib/content/order';
 import type { OrderPhase, OrderSettings } from '@/lib/content/types';
@@ -29,10 +27,7 @@ export function OrderBanner({ order, phase, instagram, preview = false }: OrderB
           <span className="order-dot" aria-hidden="true" />
           {copy.label}
         </p>
-        <p className="order-banner-title">
-          <span className="order-title-long">{copy.title}</span>
-          <span className="order-title-short">{copy.shortTitle}</span>
-        </p>
+        <p className="order-banner-title">{copy.title}</p>
         <p className="order-banner-note">{copy.note}</p>
       </div>
 
@@ -47,9 +42,6 @@ export function OrderBanner({ order, phase, instagram, preview = false }: OrderB
           <span className="order-cta-long">{copy.cta}</span>
           <span className="order-cta-short">{copy.shortCta}</span>
         </a>
-        <Link className="order-banner-more" href="/katalog">
-          Lihat katalog
-        </Link>
       </div>
     </section>
   );
