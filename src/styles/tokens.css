@@ -37,7 +37,8 @@
   --accent-ink: #ad4405;
   --on-accent: #2b1c12;
   /* Primary actions mirror the phone dock: a porcelain pill with a deep-orange
-     label and a short orange underline instead of a filled colored block. */
+     label; only the navbar CTA keeps a short orange underline. Other buttons
+     answer hover with a label colour shift and press into a sunken surface. */
   --action-bg: var(--surface-2);
   --action-bg-hover: var(--tint-soft);
   --action-ink: var(--accent-ink);

@@ -337,7 +337,7 @@
   .storefront .product:not(:disabled):active { box-shadow: none; }
   .storefront .favorite:not(:disabled):hover { box-shadow: var(--raised); }
   .storefront .favorite[aria-pressed="true"]:hover { background: var(--peach); box-shadow: var(--pressed-sm); color: var(--favorite-active); }
-  .storefront .view-all:hover { background: var(--surface-2); box-shadow: var(--raised); color: var(--accent-ink); }
+  .storefront .view-all:hover { color: var(--ink); }
   .product:hover .product-photo img { transform: scale(1.035); }
   .product:hover .open-icon { background: var(--accent); color: var(--on-accent); }
   .storefront .nav nav a:not([aria-current]):hover { background: var(--surface-2); box-shadow: var(--raised); color: var(--accent-ink); }

@@ -64,11 +64,17 @@ main[tabindex="-1"]:focus-visible { outline: none; }
   transition: background-color 140ms var(--ease-out), box-shadow 140ms var(--ease-out), color 140ms var(--ease-out);
 }
 @media (hover: hover) {
-  :root .button:not(:disabled, [aria-disabled="true"], [aria-busy="true"]):hover {
-    box-shadow: var(--raised);
+  :root .button:not(.danger-btn):not(:disabled, [aria-disabled="true"], [aria-busy="true"]):hover {
+    color: var(--ink);
   }
-  :root .button:is(.primary, .cherry, .sunshine):not(:disabled, [aria-disabled="true"], [aria-busy="true"]):hover {
+  :root .button.secondary:not(:disabled, [aria-disabled="true"], [aria-busy="true"]):hover {
+    color: var(--accent-ink);
+  }
+  /* The navbar CTA keeps its underline and soft hover feedback. */
+  :root .storefront .nav > .button.primary:not(:disabled, [aria-disabled="true"], [aria-busy="true"]):hover {
     background: var(--action-bg-hover);
+    box-shadow: var(--raised);
+    color: var(--action-ink);
   }
 }
 :root .button:not(:disabled, [aria-disabled="true"], [aria-busy="true"]):active {
@@ -76,14 +82,12 @@ main[tabindex="-1"]:focus-visible { outline: none; }
   transition-duration: 0s;
 }
 .primary, .cherry, .sunshine {
-  position: relative;
-  padding: 9px 19px 13px;
   color: var(--action-ink);
   background: var(--action-bg);
 }
-.primary::after,
-.cherry::after,
-.sunshine::after {
+.secondary { color: var(--ink); background: var(--surface-2); }
+.storefront .nav > .button.primary { position: relative; padding: 9px 19px 13px; }
+.storefront .nav > .button.primary::after {
   content: '';
   position: absolute;
   left: 50%;
@@ -96,11 +100,10 @@ main[tabindex="-1"]:focus-visible { outline: none; }
   transition: transform 140ms var(--ease-out);
 }
 @media (hover: hover) {
-  :root .button:is(.primary, .cherry, .sunshine):not(:disabled, [aria-disabled="true"], [aria-busy="true"]):hover::after {
+  :root .storefront .nav > .button.primary:not(:disabled, [aria-disabled="true"], [aria-busy="true"]):hover::after {
     transform: translateX(-50%) scaleX(1.3);
   }
 }
-.secondary { color: var(--ink); background: var(--surface-2); }
 
 /* Small clear button used by both search fields. The 30px visual dot gets a
    44px hit area from the pseudo element, so it stays easy to tap. */
@@ -230,11 +233,7 @@ main[tabindex="-1"]:focus-visible { outline: none; }
 .order-banner-cta .icon { width: 15px; height: 15px; }
 .order-cta-short { display: none; }
 @media (hover: hover) {
-  .order-banner-cta:hover {
-    background: var(--tint);
-    box-shadow: var(--raised);
-    color: var(--accent-ink);
-  }
+  .order-banner-cta:hover { color: var(--ink); }
 }
 .order-banner-cta:active { box-shadow: var(--pressed-sm); }
 @media (max-width: 760px) {
@@ -302,7 +301,5 @@ body:has(dialog[open]) { overflow: hidden; }
   html { scroll-behavior: auto; }
   dialog[open] { animation: none; }
   .order-banner-cta { transition: none; }
-  .primary::after,
-  .cherry::after,
-  .sunshine::after { transition: none; }
+  .storefront .nav > .button.primary::after { transition: none; }
 }
