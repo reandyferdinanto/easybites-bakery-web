@@ -207,7 +207,8 @@ main[tabindex="-1"]:focus-visible { outline: none; }
   transition: background-color 140ms var(--ease-out), box-shadow 140ms var(--ease-out), color 140ms var(--ease-out);
 }
 .order-banner-cta .icon { width: 15px; height: 15px; }
-.order-more-short { display: none; }
+.order-cta-short { display: none; }
+.order-title-short { display: none; }
 .order-banner-more {
   display: inline-flex;
   align-items: center;
@@ -231,35 +232,85 @@ main[tabindex="-1"]:focus-visible { outline: none; }
 }
 .order-banner-cta:active { box-shadow: var(--pressed-sm); }
 @media (max-width: 760px) {
+  /* Phones get a single slim bar: the height of the site navbar, tinted like
+     frosted peach glass but lit and shaded with the same neumorphic tokens as
+     the rest of the shop. The note stays in the DOM for screen readers. */
   .order-banner {
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 7px 10px;
-    padding: 9px 11px;
-    border-radius: var(--r-md);
+    position: relative;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 8px;
+    padding: 7px 9px;
+    border-radius: var(--r-pill);
+    background:
+      linear-gradient(
+        135deg,
+        color-mix(in srgb, var(--surface-2) 82%, transparent),
+        color-mix(in srgb, var(--peach) 64%, transparent)
+      );
+    box-shadow:
+      var(--raised),
+      inset 0 1px 0 var(--glow-lg),
+      inset 0 0 0 1px color-mix(in srgb, var(--glow-lg) 75%, transparent),
+      0 10px 20px -15px color-mix(in srgb, var(--accent) 80%, transparent);
+    -webkit-backdrop-filter: blur(16px) saturate(1.45);
+    backdrop-filter: blur(16px) saturate(1.45);
   }
   .order-banner-disc {
-    align-self: start;
-    width: 32px;
-    height: 32px;
-    margin-top: 2px;
-    border-radius: var(--r-sm);
+    width: 34px;
+    height: 34px;
+    margin-top: 0;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--tint) 78%, transparent);
+    box-shadow: inset 1px 1px 4px var(--inset-shade-sm), inset -1px -1px 4px var(--glow-lg);
   }
   .order-banner-disc .icon { width: 18px; height: 18px; }
-  .order-banner-actions {
-    grid-column: 1 / -1;
-    justify-content: space-between;
-    gap: 6px;
+  .order-banner-copy { gap: 0; }
+  .order-banner-eyebrow,
+  .order-banner-title,
+  .order-banner[data-phase="closed"] .order-banner-eyebrow,
+  .order-banner[data-phase="full"] .order-banner-eyebrow { color: var(--action-ink); }
+  .order-banner-eyebrow { font-size: .62rem; letter-spacing: .1em; }
+  .order-banner-title {
+    font-size: .81rem;
+    font-weight: 600;
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
-  .order-banner-cta { flex: 1 1 auto; justify-content: center; }
-  .order-banner-title { font-size: .88rem; }
-  .order-banner-note { font-size: .78rem; }
+  .order-banner-note {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .order-banner-actions {
+    grid-column: auto;
+    justify-content: flex-end;
+    gap: 0;
+  }
+  .order-banner-more { display: none; }
+  .order-banner-cta {
+    min-height: 44px;
+    padding: 6px 12px;
+    gap: 5px;
+    background: var(--action-bg);
+    color: var(--action-ink);
+    font-size: .81rem;
+  }
+  .order-cta-long { display: none; }
+  .order-cta-short { display: inline; }
+  .order-title-long { display: none; }
+  .order-title-short { display: inline; }
 }
 @media (max-width: 360px) {
-  .order-banner { padding: 8px 10px; }
-  .order-banner-cta { font-size: .82rem; padding: 6px 12px; gap: 5px; }
-  .order-banner-more { padding: 4px 6px; font-size: .82rem; }
-  .order-more-long { display: none; }
-  .order-more-short { display: inline; }
+  .order-banner { padding: 6px 7px; }
+  .order-banner-disc { width: 32px; height: 32px; }
+  .order-banner-cta { padding: 6px 10px; }
 }
 
 

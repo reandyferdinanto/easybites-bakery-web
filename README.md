@@ -118,6 +118,8 @@ header menjelaskan batch mana yang sedang berjalan. Empat status tersedia di tab
   strip selalu tersedia. Ini jalur kedua di samping batch reguler.
 - Tombol admin berada di tab **Status order** pada `/admin`, lengkap dengan pratinjau strip dan
   ringkasan nilai tersimpan. Bila tanggal batch mengubah tampilan, pratinjau menjelaskan alasannya.
+- Di ponsel strip memadat jadi satu bar setinggi navbar: label status, nama batch atau sisa slot,
+  dan satu tombol pendek. Catatan lengkapnya tetap ada di DOM dan dibacakan pembaca layar.
 
 ## Halaman dan API
 

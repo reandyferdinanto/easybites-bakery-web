@@ -29,7 +29,10 @@ export function OrderBanner({ order, phase, instagram, preview = false }: OrderB
           <span className="order-dot" aria-hidden="true" />
           {copy.label}
         </p>
-        <p className="order-banner-title">{copy.title}</p>
+        <p className="order-banner-title">
+          <span className="order-title-long">{copy.title}</span>
+          <span className="order-title-short">{copy.shortTitle}</span>
+        </p>
         <p className="order-banner-note">{copy.note}</p>
       </div>
 
@@ -41,11 +44,11 @@ export function OrderBanner({ order, phase, instagram, preview = false }: OrderB
           rel={preview ? undefined : 'noopener noreferrer'}
         >
           <Icon name="ig" />
-          {copy.cta}
+          <span className="order-cta-long">{copy.cta}</span>
+          <span className="order-cta-short">{copy.shortCta}</span>
         </a>
         <Link className="order-banner-more" href="/katalog">
-          <span className="order-more-long">Lihat katalog</span>
-          <span className="order-more-short">Katalog</span>
+          Lihat katalog
         </Link>
       </div>
     </section>

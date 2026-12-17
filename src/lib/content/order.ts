@@ -15,6 +15,8 @@ const MONTHS = [
   'Desember'
 ];
 
+const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+
 export const ORDER_STATUS_LABELS: Record<OrderPhase, string> = {
   closed: 'Order belum dibuka',
   scheduled: 'Batch terjadwal',
@@ -27,6 +29,15 @@ export function formatOrderDate(value: string): string {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
   if (!match) return '';
   const month = MONTHS[Number(match[2]) - 1];
+  if (!month) return '';
+  return `${Number(match[3])} ${month} ${match[1]}`;
+}
+
+/** Compact variant for the phone strip, where every character counts. */
+export function formatOrderDateShort(value: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return '';
+  const month = MONTHS_SHORT[Number(match[2]) - 1];
   if (!month) return '';
   return `${Number(match[3])} ${month} ${match[1]}`;
 }
@@ -61,8 +72,10 @@ export function resolveOrderPhase(order: OrderSettings, now = new Date()): Order
 export type OrderCopy = {
   label: string;
   title: string;
+  shortTitle: string;
   note: string;
   cta: string;
+  shortCta: string;
   headerCta: string;
 };
 
@@ -75,6 +88,8 @@ export function orderCopy(order: OrderSettings, phase: OrderPhase): OrderCopy {
   const batch = order.batchName.trim();
   const opens = formatOrderDate(order.opensAt);
   const closes = formatOrderDate(order.closesAt);
+  const shortOpens = formatOrderDateShort(order.opensAt);
+  const shortCloses = formatOrderDateShort(order.closesAt);
   const slots = order.slots === null ? '' : `Sisa ${order.slots.toLocaleString('id-ID')} slot.`;
   const note = order.note.trim();
 
@@ -82,10 +97,18 @@ export function orderCopy(order: OrderSettings, phase: OrderPhase): OrderCopy {
     return {
       label: ORDER_STATUS_LABELS.open,
       title: batch || 'Order sedang dibuka',
+      shortTitle:
+        batch ||
+        (order.slots !== null
+          ? `${order.slots.toLocaleString('id-ID')} slot tersisa`
+          : shortCloses
+            ? `Tutup ${shortCloses}`
+            : 'Sedang dibuka'),
       note: note || [closes && `Ditutup ${closes}.`, slots, 'Pesan lewat Instagram.']
         .filter(Boolean)
         .join(' '),
       cta: 'Pesan via Instagram',
+      shortCta: 'Pesan',
       headerCta: 'Pesan via IG'
     };
   }
@@ -94,12 +117,14 @@ export function orderCopy(order: OrderSettings, phase: OrderPhase): OrderCopy {
     return {
       label: ORDER_STATUS_LABELS.scheduled,
       title: batch || 'Batch berikutnya',
+      shortTitle: batch || (shortOpens ? `Dibuka ${shortOpens}` : 'Segera dibuka'),
       note:
         note ||
         (opens
           ? `Dibuka ${opens}. Katalog dan resep tetap bisa dijelajahi.`
           : 'Tanggal buka belum diumumkan. Katalog dan resep tetap bisa dijelajahi.'),
       cta: 'Ingatkan saya',
+      shortCta: 'Ingatkan',
       headerCta: 'Ingatkan saya'
     };
   }
@@ -108,10 +133,12 @@ export function orderCopy(order: OrderSettings, phase: OrderPhase): OrderCopy {
     return {
       label: ORDER_STATUS_LABELS.full,
       title: batch || 'Batch ini sudah penuh',
+      shortTitle: batch || 'Kuota habis',
       note:
         note ||
         'Masuk waitlist untuk kabar batch berikutnya. Katalog dan resep tetap bisa dijelajahi.',
       cta: 'Masuk waitlist',
+      shortCta: 'Waitlist',
       headerCta: 'Waitlist'
     };
   }
@@ -119,8 +146,10 @@ export function orderCopy(order: OrderSettings, phase: OrderPhase): OrderCopy {
   return {
     label: ORDER_STATUS_LABELS.closed,
     title: batch || 'Batch berikutnya sedang disiapkan',
+    shortTitle: batch || 'Batch berikutnya',
     note: note || 'Pesanan besar tetap bisa diajukan. Katalog dan resep tetap bisa dijelajahi.',
     cta: 'Tanya pesanan besar',
+    shortCta: 'Tanya',
     headerCta: 'Tanya via IG'
   };
 }
