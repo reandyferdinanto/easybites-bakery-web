@@ -437,15 +437,42 @@
      and stops the card from growing into a tall strip. */
   [data-page="journal"] .article > img { width: 34%; max-height: none; aspect-ratio: 1; align-self: center; margin: 10px 0 10px 10px; border-radius: var(--r-md); }
   .store-footer { margin-top: 14px; border-radius: var(--r-lg) var(--r-lg) 0 0; }
-  .footer-main { grid-template-columns: minmax(95px, .7fr) minmax(0, 1.3fr); gap: 20px 16px; padding-block: 26px 14px; }
-  .footer-brand { grid-column: 1/-1; }
-  .footer-brand p { max-width: none; margin-top: 8px; }
-  .footer-column h2 { margin-bottom: 4px; }
+  /* Mobile footer: use the horizontal room before stacking. The brand and
+     tagline share a row, the three shop links sit inline, and Pemesanan wraps
+     naturally; copy size and 44px touch targets stay untouched. */
+  .footer-main {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding-block: 18px 12px;
+  }
+  .footer-brand {
+    grid-column: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+  }
+  .footer-brand p {
+    flex: 1 1 170px;
+    max-width: none;
+    margin-top: 0;
+    font-size: .88rem;
+    line-height: 1.45;
+  }
+  .footer-column {
+    flex-flow: row wrap;
+    align-items: center;
+    column-gap: 12px;
+    row-gap: 0;
+  }
+  .footer-column h2 { margin: 0; font-size: .95rem; white-space: nowrap; }
+  .footer-column p { font-size: .88rem; line-height: 1.45; }
   .store-footer a:not(.brand) { min-height: 44px; }
   .footer-column > a { padding-block: 0; }
-  .store-footer .footer-contact { margin-top: 2px; }
-  .footer-base { gap: 2px 18px; padding-block: 10px 12px; }
-  .footer-base small { flex-basis: 100%; margin-bottom: 2px; }
+  .footer-column > a + a { margin-top: 0; }
+  .store-footer .footer-contact { margin-top: 0; }
+  .footer-base { gap: 0 14px; padding-block: 8px 10px; }
+  .footer-base small { flex-basis: 100%; margin-bottom: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .product:hover .product-photo img, .button:active { transform: none; }
