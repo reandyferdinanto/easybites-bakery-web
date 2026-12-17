@@ -36,6 +36,11 @@
   --accent: #ef7a1e;
   --accent-ink: #ad4405;
   --on-accent: #2b1c12;
+  /* Primary action fill: a vermilion coral-orange with warm ivory text. It
+     feels fresher than dark ink on bright honey and clears AA (4.8:1). */
+  --action-bg: #cc3b16;
+  --action-bg-hover: #b23312;
+  --on-action: #fffaf4;
   --on-danger: #fffaf4;
   --peach: #f8cdb6;
   --tint: #fde6d4;

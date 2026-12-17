@@ -313,9 +313,9 @@
 }
 .admin .presets button[aria-pressed="true"],
 .admin .presets button[aria-pressed="true"]:hover {
-  background: var(--accent);
+  background: var(--action-bg);
   box-shadow: var(--pressed-sm);
-  color: var(--on-accent);
+  color: var(--on-action);
 }
 
 .calculation {
@@ -639,9 +639,9 @@
   .admin .recipe-list-items button:not(:disabled):hover { background: var(--tint-soft); }
   .admin .recipe-list-items button[aria-current="true"],
   .admin .recipe-list-items button[aria-current="true"]:hover {
-    background: var(--accent);
+    background: var(--action-bg);
     box-shadow: var(--pressed-sm);
-    color: var(--on-accent);
+    color: var(--on-action);
   }
 
   .widget { padding: 14px; }

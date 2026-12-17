@@ -67,13 +67,15 @@ main[tabindex="-1"]:focus-visible { outline: none; }
   :root .button:not(:disabled, [aria-disabled="true"], [aria-busy="true"]):hover {
     box-shadow: var(--raised);
   }
+  :root .button:is(.primary, .cherry, .sunshine):not(:disabled, [aria-disabled="true"], [aria-busy="true"]):hover {
+    background: var(--action-bg-hover);
+  }
 }
 :root .button:not(:disabled, [aria-disabled="true"], [aria-busy="true"]):active {
   box-shadow: var(--pressed);
   transition-duration: 0s;
 }
-.primary, .cherry { color: var(--ink); background: var(--brand-gold); }
-.sunshine { background: var(--accent); color: var(--on-accent); }
+.primary, .cherry, .sunshine { color: var(--on-action); background: var(--action-bg); }
 .secondary { color: var(--ink); background: var(--surface-2); }
 
 /* Small clear button used by both search fields. The 30px visual dot gets a

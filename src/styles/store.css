@@ -464,7 +464,12 @@
 
 @media (max-width: 680px) {
   [data-page="home"] .nav { padding: 14px 2px 18px; row-gap: 14px; }
-  [data-page="home"] .nav > .primary { background: var(--surface); border-radius: var(--r-md); }
+  [data-page="home"] .nav > .primary {
+    --action-bg: var(--surface);
+    --action-bg-hover: var(--surface-2);
+    --on-action: var(--accent-ink);
+    border-radius: var(--r-md);
+  }
   [data-page="home"] .nav > .primary .icon { color: var(--accent-ink); }
   [data-page="home"] .site-search {
     display: flex;
@@ -555,7 +560,7 @@
     font-size: var(--type-body);
     font-weight: 620;
   }
-  .phone-filters button[aria-pressed="true"] { color: var(--on-accent); background: var(--accent); }
+  .phone-filters button[aria-pressed="true"] { color: var(--on-action); background: var(--action-bg); }
   .phone-products { padding: 3px 13px; }
   .phone-product {
     display: grid;
