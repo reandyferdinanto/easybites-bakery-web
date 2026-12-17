@@ -40,7 +40,7 @@ export function StoreShell({ instagram, order, orderPhase, children }: StoreShel
             <img src="/images/logo.png" alt="EasyBites Home-Baked" />
           </Link>
 
-          {page === 'home' ? <SearchFallback /> : (
+          {page !== 'home' && (
             <Suspense fallback={<SearchFallback />}>
               <HeaderSearch />
             </Suspense>

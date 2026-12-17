@@ -6,7 +6,7 @@
   min-height: 100dvh;
 }
 .mast { padding-block: 10px; }
-.order-slot { margin: 4px 0 8px; }
+.order-slot { margin-block: 4px 8px; }
 .nav { display: flex; justify-content: space-between; align-items: center; min-height: 76px; gap: clamp(14px,2vw,32px); }
 .nav nav { display: flex; align-items: center; gap: 8px; }
 .nav nav a {
@@ -45,8 +45,7 @@
 
 .hero { touch-action: pan-y pinch-zoom; }
 .home-layout { display: grid; gap: 24px; }
-.phone-hero, .phone-catalog, .button.phone-favorite,
-[data-page="home"] .site-search { display: none; }
+.phone-hero, .phone-catalog, .button.phone-favorite { display: none; }
 .home-categories { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
 .home-categories a {
   display: grid;
@@ -513,14 +512,6 @@
     border-radius: var(--r-md);
   }
   [data-page="home"] .nav > .primary .icon { color: var(--accent-ink); }
-  [data-page="home"] .site-search {
-    display: flex;
-    background: var(--surface);
-    border-radius: var(--r-md);
-    box-shadow: var(--raised-sm);
-  }
-  [data-page="home"] .site-search .icon { color: var(--ink-soft); }
-  [data-page="home"] .site-search-input { height: 48px; }
   [data-page="home"] .nav nav a[aria-current] {
     position: relative;
     background: transparent;
