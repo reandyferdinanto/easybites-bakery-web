@@ -148,7 +148,7 @@ export function orderCopy(order: OrderSettings, phase: OrderPhase): OrderCopy {
     title: batch || 'Batch berikutnya sedang disiapkan',
     shortTitle: batch || 'Batch berikutnya',
     note: note || 'Pesanan besar tetap bisa diajukan. Katalog dan resep tetap bisa dijelajahi.',
-    cta: 'Tanya pesanan besar',
+    cta: 'Tanya kami',
     shortCta: 'Tanya',
     headerCta: 'Tanya via IG'
   };
