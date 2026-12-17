@@ -1,4 +1,5 @@
 import 'server-only';
+import { cache } from 'react';
 
 import { findEntry, listEntries } from '../entries';
 import { resolveOrderPhase } from './order';
@@ -41,7 +42,8 @@ export function listArticles(): Revisioned<Article>[] {
   }));
 }
 
-export function getPublicSnapshot(): PublicSnapshot {
+// Layout, page and metadata share one snapshot per render, never across requests.
+export const getPublicSnapshot = cache(function getPublicSnapshot(): PublicSnapshot {
   const order = readOrder();
   return {
     home: readHome(),
@@ -54,7 +56,7 @@ export function getPublicSnapshot(): PublicSnapshot {
       .map((row) => parse<Article>(row.payload))
       .filter((article) => article.published)
   };
-}
+});
 
 export function getAdminSnapshot(): AdminSnapshot {
   const homeRow = findEntry('home', 'home');

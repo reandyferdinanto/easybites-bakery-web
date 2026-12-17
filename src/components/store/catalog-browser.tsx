@@ -101,7 +101,7 @@ export function CatalogBrowser({ products, instagram, order, orderPhase }: Catal
       <section className="catalog" id="katalog" aria-labelledby="catalog-title">
         <div className="section-top">
           <div className="heading-group">
-            <h1 id="catalog-title">Katalog panggangan</h1>
+            <h1 id="catalog-title">Katalog kue dan roti</h1>
             <span className="item-count" aria-live="polite">
               {items.length} produk
             </span>

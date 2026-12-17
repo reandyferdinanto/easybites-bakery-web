@@ -95,6 +95,24 @@ Aturan praktis saat menambah UI:
 
 Hentikan server sebelum menyalin folder `data/` sebagai cadangan. Jangan commit isi `data/`.
 
+## SEO toko
+
+URL kanonis, gambar pratinjau, data terstruktur, dan sitemap memakai
+`https://easybites.ebite.biz.id` secara bawaan. Jika domain berganti, atur
+`EASYBITES_SITE_URL` dengan alamat baru termasuk `https://` tanpa path, lalu
+mulai ulang server. Pastikan reverse proxy meneruskan header Host publik
+agar aplikasi tidak menganggap kunjungan ke toko sebagai akses lokal.
+
+Server pengembangan dan alamat lokal memakai `noindex`. Atur `EASYBITES_NOINDEX=1`
+untuk server pratinjau terpisah. Biarkan variabel ini kosong di produksi.
+Periksa `/robots.txt` dan `/sitemap.xml` di domain utama sebelum mengirim sitemap
+ke Google Search Console. Sitemap otomatis mengikuti status tayang di dashboard.
+
+Untuk resep publik, tulis pengantar singkat, baris “Bahan” dengan daftar berawalan
+`• ` atau `- `, lalu baris “Cara membuat” dengan langkah bernomor `1. `, `2. `,
+dan seterusnya. Gunakan satu baris per bahan atau langkah. Artikel dengan format lain
+tetap tampil sebagai teks biasa. Buku resep internal tidak masuk ke halaman publik.
+
 ## Status order
 
 Toko tidak pernah "tutup": katalog, tips, dan resep tetap tayang, sementara strip status di bawah
@@ -128,7 +146,9 @@ header menjelaskan batch mana yang sedang berjalan. Empat status tersedia di tab
 | --- | --- |
 | `/` | Beranda: dua slide hero, pratinjau katalog, artikel terbaru |
 | `/katalog` | Pencarian, filter kategori/favorit, dialog detail |
+| `/katalog/[id]` | Halaman produk yang tayang |
 | `/tips-resep` | Semua artikel yang tayang |
+| `/tips-resep/[id]` | Halaman tips atau resep yang tayang |
 | `/admin` | Masuk dan kelola produk, artikel, beranda, status order |
 | `/admin/buku-resep` | Buku resep dan kalkulator bahan |
 

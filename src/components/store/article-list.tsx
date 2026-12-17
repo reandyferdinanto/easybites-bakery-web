@@ -3,6 +3,8 @@
 import { useState } from 'react';
 
 import { ArticleRotator } from './article-rotator';
+import { articlePath } from '@/lib/content/paths';
+import { DetailLink } from './detail-link';
 import { DetailDialog } from './detail-dialog';
 import { ARTICLE_CATEGORIES, type Article, type ArticleCategory } from '@/lib/content/types';
 
@@ -57,11 +59,11 @@ function ArticleGrid({ articles, emptyMessage }: { articles: Article[]; emptyMes
       <div className="article-grid">
         {articles.length ? (
           articles.map((article) => (
-            <button
+            <DetailLink
               key={article.id}
-              type="button"
+              href={articlePath(article.id)}
               className="article"
-              onClick={() => setSelected(article)}
+              onOpen={() => setSelected(article)}
             >
               <img loading="lazy" src={article.image} alt="" />
               <span>
@@ -69,7 +71,7 @@ function ArticleGrid({ articles, emptyMessage }: { articles: Article[]; emptyMes
                 <strong>{article.name}</strong>
                 <span className="read">Baca {article.category.toLocaleLowerCase('id')}</span>
               </span>
-            </button>
+            </DetailLink>
           ))
         ) : (
           <p className="empty">{emptyMessage}</p>

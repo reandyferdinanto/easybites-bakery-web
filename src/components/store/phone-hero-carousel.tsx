@@ -72,7 +72,7 @@ export function PhoneHeroCarousel({ home }: { home: HomeContent }) {
             aria-hidden={active !== index}
             style={{ '--slide-photo': `url("${slide.image}")` } as CSSProperties}
           >
-            <h1>{slide.title}</h1>
+            <h2>{slide.title}</h2>
             {slide.caption && <p>{slide.caption}</p>}
             <Link
               className="button sunshine"

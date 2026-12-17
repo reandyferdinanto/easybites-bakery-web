@@ -15,6 +15,8 @@ import { Icon } from '@/components/ui/icon';
 import Link from 'next/link';
 import { DetailDialog } from './detail-dialog';
 import { ProductGrid } from './product-grid';
+import { productPath } from '@/lib/content/paths';
+import { DetailLink } from './detail-link';
 
 type HomeProductsProps = {
   products: Product[];
@@ -47,11 +49,11 @@ export function HomeProducts({ products, instagram, order, orderPhase }: HomePro
         </div>
         <div className="phone-products">
           {rows.map((product) => (
-            <button key={product.id} type="button" className="phone-product" onClick={() => setSelected(product)}>
+            <DetailLink key={product.id} href={productPath(product.id)} className="phone-product" onOpen={() => setSelected(product)}>
               <img src={product.image} alt="" loading="lazy" />
               <span><strong>{product.name}</strong><small>{product.description}</small></span>
               <Icon name="chevron-right" />
-            </button>
+            </DetailLink>
           ))}
           {!rows.length && <p className="empty">Belum ada produk dalam kategori ini.</p>}
         </div>

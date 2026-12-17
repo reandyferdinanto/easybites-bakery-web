@@ -1,10 +1,11 @@
 'use client';
 
 import { Icon } from '@/components/ui/icon';
+import Link from 'next/link';
+import { articlePath, productPath } from '@/lib/content/paths';
 import type { ReactNode } from 'react';
 import { Modal } from '@/components/ui/modal';
-import { formatPrice } from '@/lib/numbers';
-import { orderProductCopy } from '@/lib/content/order';
+import { ProductOrder } from './product-order';
 import type { Article, OrderPhase, OrderSettings, Product } from '@/lib/content/types';
 
 type DetailDialogProps =
@@ -27,8 +28,6 @@ export function DetailDialog(props: DetailDialogProps) {
   const { item, onClose } = props;
   const product = props.kind === 'product' ? props.item : null;
   const article = props.kind === 'article' ? props.item : null;
-  const productCopy =
-    props.kind === 'product' ? orderProductCopy(props.order, props.orderPhase) : null;
 
   return (
     <Modal open={Boolean(item)} onClose={onClose} labelId={item ? 'detail-title' : undefined}>
@@ -54,24 +53,16 @@ export function DetailDialog(props: DetailDialogProps) {
 
             <p className="multiline">{item.description}</p>
 
-            {props.kind === 'product' && product && productCopy && (
+            {props.kind === 'product' && product && (
               <>
-                <p className="detail-availability" data-phase={props.orderPhase}>
-                  <span className="detail-dot" aria-hidden="true" />
-                  {productCopy.availability}
-                </p>
-                <p className="detail-price">{formatPrice(product)}</p>
-                <a
-                  className="button primary"
-                  href={`https://www.instagram.com/${props.instagram}/`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <Icon name="ig" /> {productCopy.cta}
-                </a>
+                <ProductOrder product={product} instagram={props.instagram} order={props.order} orderPhase={props.orderPhase} />
                 {props.favoriteAction}
               </>
             )}
+            <Link className="detail-link" href={product ? productPath(item.id) : articlePath(item.id)}>
+              Buka halaman {product ? 'produk' : item.category.toLocaleLowerCase('id')}
+              <Icon name="arrow-up-right" />
+            </Link>
           </div>
         </>
       )}

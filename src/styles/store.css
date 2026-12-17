@@ -139,6 +139,7 @@
   box-shadow: var(--raised-lg);
 }
 .hero-copy { position: relative; z-index: 1; padding: clamp(24px, 3vw, 40px) 0 clamp(24px, 3vw, 40px) clamp(24px, 3vw, 40px); }
+.home-layout #catalog-title { font-size: clamp(1.8rem, 2.7vw, 2.55rem); font-weight: 550; line-height: 1.12; letter-spacing: -.055em; }
 .hero-title { font-size: clamp(2rem, 2.9vw, 2.85rem); font-weight: 580; line-height: 1.08; letter-spacing: -.045em; }
 .hero-title em { font-style: normal; }
 .hero-copy p { max-width: 39ch; margin: 17px 0 24px; line-height: 1.55; color: var(--muted); }
@@ -303,6 +304,37 @@
 .detail-question { color: var(--ink); font-size: .95rem; font-weight: 640; line-height: 1.4; }
 .detail-answer { color: var(--ink-soft); font-size: .92rem; line-height: 1.55; }
 
+.detail-link, .item-trail a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent-ink);
+  font-weight: 560;
+  gap: 5px;
+}
+.detail-link { display: flex; width: fit-content; margin-top: 12px; }
+.item-trail { display: flex; align-items: center; gap: 0 10px; flex-wrap: wrap; font-size: .9rem; color: var(--muted); }
+.item-trail span { overflow-wrap: anywhere; }
+.item-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: clamp(24px, 4vw, 58px);
+  margin: 20px auto 48px;
+  align-items: start;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.item-body > img { width: 100%; aspect-ratio: 3/2; object-fit: cover; border-radius: var(--r-lg); box-shadow: var(--raised); }
+.item-body h1 { margin: 4px 0 16px; }
+.item-body h2 { font-size: 1.38rem; margin-top: 26px; }
+.item-body :is(ul, ol) { padding-left: 1.4em; margin-block: 10px; }
+.item-body li::marker { color: var(--accent-ink); font-weight: 600; }
+.item-body ol li + li { margin-top: 12px; }
+@media (max-width: 760px) {
+  .item-body { grid-template-columns: minmax(0, 1fr); margin-block: 12px 24px; }
+  .item-trail span[aria-current] { flex-basis: 100%; }
+}
+
 .view-all {
   display: inline-flex;
   align-items: center;
@@ -370,7 +402,7 @@
 @media (min-width: 681px) and (max-width: 960px) {
   /* Tablets: widen the copy column so "kumpul keluarga." stays on one line. */
   .hero-copy { padding-left: clamp(24px, 3.6vw, 36px); }
-  .hero-copy h1 { font-size: clamp(2.4rem, 4.5vw, 2.9rem); }
+  .hero-copy .hero-title { font-size: clamp(2.4rem, 4.5vw, 2.9rem); }
 }
 @media (max-width: 680px) {
   .wrap { width: calc(100% - 24px); }
@@ -417,8 +449,8 @@
   .home-categories a { min-height: 80px; grid-template-columns: auto auto; gap: 0 10px; justify-content: center; justify-items: start; }
   .home-categories .icon { grid-row: span 2; align-self: center; margin: 0; }
   .hero-copy { padding: 20px 22px 24px; }
-  .hero-copy h1, .hero-copy p { max-width: none; }
-  .hero-copy h1 { font-size: clamp(1.75rem, 7.4vw, 2.45rem); line-height: 1.05; letter-spacing: -.045em; }
+  .hero-copy .hero-title, .hero-copy p { max-width: none; }
+  .hero-copy .hero-title { font-size: clamp(1.75rem, 7.4vw, 2.45rem); line-height: 1.05; letter-spacing: -.045em; }
   .hero-copy p { width: auto; font-size: .93rem; line-height: 1.5; margin: 8px 0 14px; }
   .slide-switch { margin-bottom: 10px; }
   .hero-copy .button { min-height: 44px; padding: 10px 16px; font-size: .9rem; }
@@ -553,9 +585,8 @@
   }
   .phone-hero-copy[data-active="true"] { opacity: 1; pointer-events: auto; z-index: 1; }
   .phone-hero-copy p { max-width: 72%; font-size: var(--type-body); line-height: 1.45; overflow-wrap: anywhere; }
-  .phone-hero-copy h1 {
-    /* Room for both seeded titles on their own two lines, while the page h1
-       rule above keeps the display size shared with the rest of the shop. */
+  [data-page="home"] .phone-hero-copy h2 {
+    font-size: var(--type-display);
     max-width: 82%;
     white-space: pre-line;
     font-weight: 720;
@@ -577,7 +608,7 @@
   .home-layout .hero-copy, .home-layout .home-categories,
   .home-layout .catalog .section-top .view-all, .home-layout .catalog > .product-grid { display: none; }
   .home-layout .catalog { padding: 0; }
-  .home-layout #catalog-title { font-weight: 690; }
+  .home-layout #catalog-title { font-size: var(--type-title); font-weight: 690; }
   .phone-catalog { display: grid; gap: 12px; min-width: 0; }
   .phone-filters, .phone-products {
     background: var(--surface);

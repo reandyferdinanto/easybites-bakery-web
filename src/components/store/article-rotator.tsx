@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 
 import { Icon } from '@/components/ui/icon';
 import { DetailDialog } from './detail-dialog';
+import { articlePath } from '@/lib/content/paths';
+import { DetailLink } from './detail-link';
 import type { Article } from '@/lib/content/types';
 
 type ArticleRotatorProps = {
@@ -72,14 +74,14 @@ export function ArticleRotator({ articles, emptyMessage }: ArticleRotatorProps) 
           {articles.map((article, i) => {
             const isActive = i === index;
             return (
-              <button
+              <DetailLink
                 key={article.id}
-                type="button"
+                href={articlePath(article.id)}
                 className="article article-slide"
                 data-active={isActive}
                 aria-hidden={!isActive}
                 tabIndex={isActive ? 0 : -1}
-                onClick={() => setSelected(article)}
+                onOpen={() => setSelected(article)}
               >
                 <img loading="lazy" src={article.image} alt="" />
                 <span>
@@ -90,7 +92,7 @@ export function ArticleRotator({ articles, emptyMessage }: ArticleRotatorProps) 
                   </span>
                   <span className="read">Baca {article.category.toLocaleLowerCase('id')}</span>
                 </span>
-              </button>
+              </DetailLink>
             );
           })}
         </div>

@@ -3,6 +3,8 @@
 import { Icon } from '@/components/ui/icon';
 import { formatPrice } from '@/lib/numbers';
 import type { Product } from '@/lib/content/types';
+import { productPath } from '@/lib/content/paths';
+import { DetailLink } from './detail-link';
 
 type ProductCardProps = {
   product: Product;
@@ -17,7 +19,7 @@ export function ProductCard({ product, favorite, onToggleFavorite, onOpen }: Pro
 
   return (
     <article className="product-tile">
-      <button type="button" className="product" onClick={() => onOpen(product)}>
+      <DetailLink href={productPath(product.id)} className="product" onOpen={() => onOpen(product)}>
         <span className="card-copy">
           <span className="category">{product.category}</span>
           <strong className="product-name">{product.name}</strong>
@@ -29,7 +31,7 @@ export function ProductCard({ product, favorite, onToggleFavorite, onOpen }: Pro
         <span className="product-photo">
           <img loading="lazy" src={product.image} alt="" />
         </span>
-      </button>
+      </DetailLink>
 
       <button
         type="button"

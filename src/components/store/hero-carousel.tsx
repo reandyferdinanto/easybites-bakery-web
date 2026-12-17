@@ -100,7 +100,7 @@ export function HeroCarousel({ home }: { home: HomeContent }) {
           </div>
 
           <div id="hero-panel" className="hero-panel" key={active} aria-live="polite" aria-atomic="true">
-            <h1 className="hero-title">
+            <h2 className="hero-title">
               {lines[0]}
               {lines.length > 1 && (
                 <>
@@ -108,7 +108,7 @@ export function HeroCarousel({ home }: { home: HomeContent }) {
                   <em>{lines.slice(1).join(' ')}</em>
                 </>
               )}
-            </h1>
+            </h2>
             <p className="hero-desc">{slide.description}</p>
           </div>
 

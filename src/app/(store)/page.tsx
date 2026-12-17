@@ -8,20 +8,39 @@ import { HomeProducts } from '@/components/store/home-products';
 import { Icon } from '@/components/ui/icon';
 import { getPublicSnapshot } from '@/lib/content/queries';
 import { pickHomeArticles } from '@/lib/content/selection';
+import { getSite, pageMetadata } from '@/lib/seo';
+import { JsonLd } from '@/components/store/json-ld';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
-  description:
-    'Pilih nastar, kaastangel, sagu keju, kukis cokelat mete, dan roti EasyBites. Temukan juga tips dan resep kue rumahan.'
-};
+export function generateMetadata(): Promise<Metadata> {
+  return pageMetadata({
+    path: '/',
+    title: 'Kue Kering dan Roti Rumahan',
+    description: 'Pilih nastar, kaastangel, sagu keju, kukis cokelat mete, dan salt bread dari EasyBites. Lihat jadwal pemesanan dan resep kue rumahan.',
+    image: getPublicSnapshot().home.image
+  });
+}
 
-export default function HomePage() {
+export default async function HomePage() {
+  const { absoluteUrl } = await getSite();
   const { home, products, articles, order, orderPhase } = getPublicSnapshot();
   const homeArticles = pickHomeArticles(articles);
 
   return (
     <main className="wrap home-layout" id="utama" tabIndex={-1}>
+      <JsonLd data={{ '@graph': [
+        {
+          '@type': 'Organization', '@id': absoluteUrl('/#toko'),
+          name: 'EasyBites Home-Baked', url: absoluteUrl('/'),
+          logo: absoluteUrl('/images/logo.png'),
+          sameAs: [`https://www.instagram.com/${home.instagram}/`]
+        },
+        {
+          '@type': 'WebSite', name: 'EasyBites', alternateName: 'EasyBites Home-Baked',
+          inLanguage: 'id-ID', url: absoluteUrl('/'), publisher: { '@id': absoluteUrl('/#toko') }
+        }
+      ] }} />
       <HeroCarousel home={home} />
       <PhoneHeroCarousel home={home} />
 
@@ -37,7 +56,7 @@ export default function HomePage() {
 
       <section className="catalog" id="katalog" aria-labelledby="catalog-title">
         <div className="section-top">
-          <h2 id="catalog-title">Pilihan dari katalog</h2>
+          <h1 id="catalog-title">Kue kering dan roti</h1>
           <Link className="view-all" href="/katalog" aria-label="Lihat semua produk">
             Lihat semua
           </Link>
