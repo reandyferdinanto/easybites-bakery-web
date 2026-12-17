@@ -5,9 +5,14 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 
 import { Icon } from '@/components/ui/icon';
+import { orderCopy } from '@/lib/content/order';
+import type { OrderPhase, OrderSettings } from '@/lib/content/types';
+import { OrderBanner } from './order-banner';
 
 type StoreShellProps = {
   instagram: string;
+  order: OrderSettings;
+  orderPhase: OrderPhase;
   children: ReactNode;
 };
 
@@ -17,10 +22,11 @@ const NAV_ITEMS = [
   { href: '/tips-resep', label: 'Tips & resep', icon: 'book', page: 'journal' }
 ] as const;
 
-export function StoreShell({ instagram, children }: StoreShellProps) {
+export function StoreShell({ instagram, order, orderPhase, children }: StoreShellProps) {
   const pathname = usePathname();
   const page = pathname === '/' ? 'home' : pathname.startsWith('/katalog') ? 'catalog' : 'journal';
   const instagramUrl = `https://www.instagram.com/${instagram}/`;
+  const headerCta = orderCopy(order, orderPhase).headerCta;
 
   return (
     <div className="storefront" data-page={page} id="atas">
@@ -59,10 +65,14 @@ export function StoreShell({ instagram, children }: StoreShellProps) {
             target="_blank"
             rel="noopener noreferrer"
           >
-            <Icon name="ig" /> Pesan via IG
+            <Icon name="ig" /> {headerCta}
           </a>
         </div>
       </header>
+
+      <div className="wrap order-slot">
+        <OrderBanner order={order} phase={orderPhase} instagram={instagram} />
+      </div>
 
       {children}
 

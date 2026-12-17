@@ -4,7 +4,13 @@ import { useState } from 'react';
 
 import { useFavorites } from '@/hooks/use-favorites';
 import { pickHomeProducts } from '@/lib/content/selection';
-import { PRODUCT_CATEGORIES, type Product, type ProductCategory } from '@/lib/content/types';
+import {
+  PRODUCT_CATEGORIES,
+  type OrderPhase,
+  type OrderSettings,
+  type Product,
+  type ProductCategory
+} from '@/lib/content/types';
 import { Icon } from '@/components/ui/icon';
 import Link from 'next/link';
 import { DetailDialog } from './detail-dialog';
@@ -13,9 +19,11 @@ import { ProductGrid } from './product-grid';
 type HomeProductsProps = {
   products: Product[];
   instagram: string;
+  order: OrderSettings;
+  orderPhase: OrderPhase;
 };
 
-export function HomeProducts({ products, instagram }: HomeProductsProps) {
+export function HomeProducts({ products, instagram, order, orderPhase }: HomeProductsProps) {
   const preview = pickHomeProducts(products);
   const { favorites, toggle } = useFavorites();
   const [selected, setSelected] = useState<Product | null>(null);
@@ -62,6 +70,8 @@ export function HomeProducts({ products, instagram }: HomeProductsProps) {
         kind="product"
         item={selected}
         instagram={instagram}
+        order={order}
+        orderPhase={orderPhase}
         favoriteAction={selected && (
           <button type="button" className="button secondary phone-favorite" aria-pressed={favorites.has(selected.id)} onClick={() => toggle(selected.id)}>
             <Icon name="heart" /> {favorites.has(selected.id) ? 'Tersimpan di favorit' : 'Simpan favorit'}

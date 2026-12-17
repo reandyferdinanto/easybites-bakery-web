@@ -1,4 +1,4 @@
-import type { HomeContent, Product } from './types';
+import type { HomeContent, OrderSettings, Product } from './types';
 import { defaultPhoneCarousel } from './phone-carousel';
 
 export { articles } from './journal';
@@ -15,6 +15,20 @@ export const home: HomeContent = {
   breadImage: '/images/salt-bread.jpg',
   instagram: 'easybites.baking'
 };
+
+/**
+ * The shop starts with ordering closed: the catalogue and recipes stay live,
+ * and the owner opens a named batch from the admin when the kitchen is ready.
+ */
+export const order: OrderSettings = {
+  status: 'closed',
+  batchName: '',
+  opensAt: '',
+  closesAt: '',
+  slots: null,
+  note: ''
+};
+
 
 const productSeeds: Array<{
   id: string;

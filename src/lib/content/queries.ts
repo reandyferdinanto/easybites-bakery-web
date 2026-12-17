@@ -1,11 +1,13 @@
 import 'server-only';
 
 import { findEntry, listEntries } from '../entries';
-import { home as seedHome } from './seed';
+import { resolveOrderPhase } from './order';
+import { home as seedHome, order as seedOrder } from './seed';
 import type {
   AdminSnapshot,
   Article,
   HomeContent,
+  OrderSettings,
   Product,
   PublicSnapshot,
   Revisioned
@@ -18,6 +20,11 @@ function parse<T>(payload: string): T {
 export function readHome(): HomeContent {
   const row = findEntry('home', 'home');
   return row ? { ...seedHome, ...parse<HomeContent>(row.payload) } : seedHome;
+}
+
+export function readOrder(): OrderSettings {
+  const row = findEntry('order', 'order');
+  return row ? { ...seedOrder, ...parse<OrderSettings>(row.payload) } : seedOrder;
 }
 
 export function listProducts(): Revisioned<Product>[] {
@@ -35,8 +42,11 @@ export function listArticles(): Revisioned<Article>[] {
 }
 
 export function getPublicSnapshot(): PublicSnapshot {
+  const order = readOrder();
   return {
     home: readHome(),
+    order,
+    orderPhase: resolveOrderPhase(order),
     products: listEntries('products')
       .map((row) => parse<Product>(row.payload))
       .filter((product) => product.published),
@@ -52,5 +62,16 @@ export function getAdminSnapshot(): AdminSnapshot {
     ? { ...seedHome, ...parse<HomeContent>(homeRow.payload), rev: homeRow.rev }
     : { ...seedHome, rev: 0 };
 
-  return { home, products: listProducts(), articles: listArticles() };
+  const orderRow = findEntry('order', 'order');
+  const order: Revisioned<OrderSettings> = orderRow
+    ? { ...seedOrder, ...parse<OrderSettings>(orderRow.payload), rev: orderRow.rev }
+    : { ...seedOrder, rev: 0 };
+
+  return {
+    home,
+    order,
+    orderPhase: resolveOrderPhase(order),
+    products: listProducts(),
+    articles: listArticles()
+  };
 }

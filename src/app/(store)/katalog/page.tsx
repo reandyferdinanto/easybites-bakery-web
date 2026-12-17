@@ -13,12 +13,17 @@ export const metadata: Metadata = {
 };
 
 export default function CatalogPage() {
-  const { home, products } = getPublicSnapshot();
+  const { home, products, order, orderPhase } = getPublicSnapshot();
 
   return (
     <main className="wrap" id="utama" tabIndex={-1}>
       <Suspense fallback={null}>
-        <CatalogBrowser products={products} instagram={home.instagram} />
+        <CatalogBrowser
+          products={products}
+          instagram={home.instagram}
+          order={order}
+          orderPhase={orderPhase}
+        />
       </Suspense>
     </main>
   );

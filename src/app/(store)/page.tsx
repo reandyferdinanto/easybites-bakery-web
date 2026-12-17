@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 };
 
 export default function HomePage() {
-  const { home, products, articles } = getPublicSnapshot();
+  const { home, products, articles, order, orderPhase } = getPublicSnapshot();
   const homeArticles = pickHomeArticles(articles);
 
   return (
@@ -42,7 +42,12 @@ export default function HomePage() {
             Lihat semua
           </Link>
         </div>
-        <HomeProducts products={products} instagram={home.instagram} />
+        <HomeProducts
+          products={products}
+          instagram={home.instagram}
+          order={order}
+          orderPhase={orderPhase}
+        />
       </section>
 
       <section className="journal" id="jurnal" aria-labelledby="journal-title">

@@ -123,6 +123,146 @@ main[tabindex="-1"]:focus-visible { outline: none; }
 .search-clear:hover { background: var(--peach); color: var(--accent-ink); }
 :root .search-clear:not(:disabled):hover { box-shadow: var(--raised); }
 
+/* Order-status strip. The storefront renders it under the header and the
+   admin uses the same surface as a live preview, so the block lives with the
+   shared primitives instead of one area's stylesheet. */
+.order-banner {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px 16px;
+  padding: 12px 16px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--raised-sm);
+}
+.order-banner-disc {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-md);
+  background: var(--tint-soft);
+  box-shadow: var(--pressed-sm);
+  color: var(--accent-ink);
+}
+.order-banner-disc .icon { width: 20px; height: 20px; }
+.order-banner-copy { display: grid; gap: 1px; min-width: 0; }
+.order-banner-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent-ink);
+  font-size: .71rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+.order-banner[data-phase="closed"] .order-banner-eyebrow,
+.order-banner[data-phase="full"] .order-banner-eyebrow { color: var(--ink-soft); }
+.order-dot {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 3px var(--tint-soft);
+}
+.order-banner[data-phase="open"] .order-banner-disc { background: var(--tint); }
+.order-banner[data-phase="open"] .order-dot { background: var(--accent); }
+.order-banner-title {
+  font-size: .95rem;
+  font-weight: 620;
+  line-height: 1.35;
+  letter-spacing: -.01em;
+  overflow-wrap: anywhere;
+}
+.order-banner-note {
+  color: var(--muted);
+  font-size: .82rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.order-banner-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+.order-banner-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 14px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  box-shadow: var(--raised-sm);
+  color: var(--accent-ink);
+  font-size: .86rem;
+  font-weight: 620;
+  white-space: nowrap;
+  transition: background-color 140ms var(--ease-out), box-shadow 140ms var(--ease-out), color 140ms var(--ease-out);
+}
+.order-banner-cta .icon { width: 15px; height: 15px; }
+.order-more-short { display: none; }
+.order-banner-more {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 4px 8px;
+  color: var(--ink-soft);
+  font-size: .84rem;
+  font-weight: 560;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+}
+@media (hover: hover) {
+  .order-banner-cta:hover {
+    background: var(--tint);
+    box-shadow: var(--raised);
+    color: var(--accent-ink);
+  }
+  .order-banner-more:hover { color: var(--accent-ink); text-decoration-color: var(--accent); }
+}
+.order-banner-cta:active { box-shadow: var(--pressed-sm); }
+@media (max-width: 760px) {
+  .order-banner {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 7px 10px;
+    padding: 9px 11px;
+    border-radius: var(--r-md);
+  }
+  .order-banner-disc {
+    align-self: start;
+    width: 32px;
+    height: 32px;
+    margin-top: 2px;
+    border-radius: var(--r-sm);
+  }
+  .order-banner-disc .icon { width: 18px; height: 18px; }
+  .order-banner-actions {
+    grid-column: 1 / -1;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .order-banner-cta { flex: 1 1 auto; justify-content: center; }
+  .order-banner-title { font-size: .88rem; }
+  .order-banner-note { font-size: .78rem; }
+}
+@media (max-width: 360px) {
+  .order-banner { padding: 8px 10px; }
+  .order-banner-cta { font-size: .82rem; padding: 6px 12px; gap: 5px; }
+  .order-banner-more { padding: 4px 6px; font-size: .82rem; }
+  .order-more-long { display: none; }
+  .order-more-short { display: inline; }
+}
+
+
 /* Native dialogs: one shared frame for detail sheets, confirmations and
    editors. Areas only change the width / internal layout. */
 dialog {
@@ -175,6 +315,7 @@ body:has(dialog[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   dialog[open] { animation: none; }
+  .order-banner-cta { transition: none; }
   .primary::after,
   .cherry::after,
   .sunshine::after { transition: none; }

@@ -6,25 +6,30 @@ import { useEffect, useState } from 'react';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Icon } from '@/components/ui/icon';
 import { apiRequest, ClientApiError } from '@/lib/client/api';
+import { ORDER_STATUS_LABELS } from '@/lib/content/order';
 import type {
   AdminSnapshot,
   Article,
   HomeContent,
+  OrderSettings,
   Product,
   Revisioned
 } from '@/lib/content/types';
 import { ArticleForm } from './forms/article-form';
 import { HomeForm } from './forms/home-form';
+import { OrderForm } from './forms/order-form';
 import { ProductForm } from './forms/product-form';
 import { ContentListing } from './content-listing';
 import { HomePreview } from './home-preview';
+import { OrderPreview } from './order-preview';
 
-type Tab = 'products' | 'articles' | 'home';
+type Tab = 'products' | 'articles' | 'home' | 'order';
 
 type EditorState =
   | { kind: 'products'; item: Revisioned<Product> | null }
   | { kind: 'articles'; item: Revisioned<Article> | null }
-  | { kind: 'home'; item: Revisioned<HomeContent> };
+  | { kind: 'home'; item: Revisioned<HomeContent> }
+  | { kind: 'order'; item: Revisioned<OrderSettings> };
 
 type RemoveState = {
   kind: 'products' | 'articles';
@@ -34,7 +39,8 @@ type RemoveState = {
 const TAB_COPY = {
   products: { label: 'Produk', add: 'Tambah produk' },
   articles: { label: 'Tips & resep', add: 'Tulis artikel' },
-  home: { label: 'Beranda toko', add: 'Edit beranda' }
+  home: { label: 'Beranda toko', add: 'Edit beranda' },
+  order: { label: 'Status order', add: 'Atur status order' }
 } as const;
 
 export function AdminWorkspace({ initial }: { initial: AdminSnapshot }) {
@@ -61,6 +67,7 @@ export function AdminWorkspace({ initial }: { initial: AdminSnapshot }) {
 
   function openAdd() {
     if (tab === 'home') setEditing({ kind: 'home', item: initial.home });
+    else if (tab === 'order') setEditing({ kind: 'order', item: initial.order });
     else if (tab === 'products') setEditing({ kind: 'products', item: null });
     else setEditing({ kind: 'articles', item: null });
   }
@@ -129,9 +136,16 @@ export function AdminWorkspace({ initial }: { initial: AdminSnapshot }) {
   const live = entries.filter((item) => item.published).length;
   const percent = total ? Math.round(live / total * 100) : 0;
   const noun = tab === 'products' ? 'produk' : 'artikel';
-  const subtitle = tab === 'home' ? 'Dua slide yang tampil paling atas di beranda toko.'
-    : total ? `${total} ${noun} · ${live} tayang · ${total - live} draf`
-    : `Belum ada ${noun} tersimpan di toko.`;
+  const subtitle =
+    tab === 'home'
+      ? 'Dua slide yang tampil paling atas di beranda toko.'
+      : tab === 'order'
+        ? initial.order.batchName
+          ? `${ORDER_STATUS_LABELS[initial.orderPhase]} · ${initial.order.batchName}`
+          : `${ORDER_STATUS_LABELS[initial.orderPhase]} · Nama batch belum diisi`
+        : total
+          ? `${total} ${noun} · ${live} tayang · ${total - live} draf`
+          : `Belum ada ${noun} tersimpan di toko.`;
 
   return (
     <div className="aworkspace">
@@ -169,6 +183,18 @@ export function AdminWorkspace({ initial }: { initial: AdminSnapshot }) {
               <span className="rail-label-long">Beranda toko</span>
             </span>
           </button>
+          <button
+            className="rail-item"
+            type="button"
+            aria-current={tab === 'order' ? 'true' : undefined}
+            onClick={() => selectTab('order')}
+          >
+            <Icon name="calendar" />
+            <span>
+              <span className="rail-label-order-short">Order</span>
+              <span className="rail-label-order-long">Status order</span>
+            </span>
+          </button>
         </nav>
 
         <a className="rail-tool" href="/admin/buku-resep" aria-label="Buku resep">
@@ -185,7 +211,7 @@ export function AdminWorkspace({ initial }: { initial: AdminSnapshot }) {
 
       <section className="acontent" aria-labelledby="section-title">
         <header className="phead">
-          {total > 0 && (
+          {tab !== 'order' && total > 0 && (
             <span className="publication-ring" aria-hidden="true" title={`${percent}% tayang`}
               style={{ backgroundImage: `conic-gradient(var(--brand-gold) ${percent}%, var(--field) 0)` }}>
               <span>{percent}%</span>
@@ -208,6 +234,12 @@ export function AdminWorkspace({ initial }: { initial: AdminSnapshot }) {
 
         {tab === 'home' ? (
           <HomePreview home={initial.home} />
+        ) : tab === 'order' ? (
+          <OrderPreview
+            order={initial.order}
+            phase={initial.orderPhase}
+            instagram={initial.home.instagram}
+          />
         ) : (
           <ContentListing
             kind={tab}
@@ -241,6 +273,15 @@ export function AdminWorkspace({ initial }: { initial: AdminSnapshot }) {
       )}
       {editing?.kind === 'home' && (
         <HomeForm
+          key={editing.item.rev}
+          item={editing.item}
+          onClose={() => setEditing(null)}
+          onSaved={handleSaved}
+          onUnauthorized={handleUnauthorized}
+        />
+      )}
+      {editing?.kind === 'order' && (
+        <OrderForm
           key={editing.item.rev}
           item={editing.item}
           onClose={() => setEditing(null)}

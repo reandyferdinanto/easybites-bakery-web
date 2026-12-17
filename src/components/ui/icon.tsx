@@ -19,7 +19,8 @@ export type IconName =
   | 'arrow-left'
   | 'image'
   | 'check'
-  | 'chevron-right';
+  | 'chevron-right'
+  | 'calendar';
 
 type IconProps = Omit<SVGProps<SVGSVGElement>, 'name'> & {
   name: IconName;

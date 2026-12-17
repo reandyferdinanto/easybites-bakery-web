@@ -8,12 +8,14 @@ import { fail, isRecord } from '../http';
 import { CAROUSEL_INTERVALS, defaultPhoneCarousel } from './phone-carousel';
 import {
   isArticleCategory,
+  isOrderStatus,
   isProductCategory,
   type Article,
   type ArticleCategory,
   type ContentItem,
   type ContentKind,
   type HomeContent,
+  type OrderSettings,
   type PhoneCarouselSettings,
   type PhoneSlideSettings,
   type Product,
@@ -65,6 +67,17 @@ function imageField(value: unknown, key: string): string {
   return image;
 }
 
+/** Accepts an ISO date or an empty value, and rejects impossible dates. */
+function dateField(value: unknown, message: string): string {
+  if (value === undefined || value === null || value === '') return '';
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) fail(400, message);
+  const time = Date.parse(`${value}T00:00:00Z`);
+  if (!Number.isFinite(time) || new Date(time).toISOString().slice(0, 10) !== value) {
+    fail(400, message);
+  }
+  return value;
+}
+
 /**
  * Validates and normalises a content payload from the admin API.
  * `previous` keeps optional fields stable when an older client omits them.
@@ -75,6 +88,41 @@ export function parseContent(
   id: string,
   previous: ContentItem | null
 ): ContentItem {
+  if (kind === 'order') {
+    const before = (previous as OrderSettings | null) ?? null;
+    const status = raw.status ?? before?.status;
+    if (!isOrderStatus(status)) fail(400, 'Pilih status order yang tersedia.');
+
+    const opensAt = raw.opensAt === undefined ? before?.opensAt ?? '' : dateField(raw.opensAt, 'Periksa tanggal buka.');
+    const closesAt = raw.closesAt === undefined ? before?.closesAt ?? '' : dateField(raw.closesAt, 'Periksa tanggal tutup.');
+    if (opensAt && closesAt && opensAt > closesAt) {
+      fail(400, 'Tanggal tutup harus setelah tanggal buka.');
+    }
+
+    const slots = raw.slots === undefined ? before?.slots ?? null : raw.slots;
+    if (
+      slots !== null &&
+      (!Number.isSafeInteger(slots) || (slots as number) < 0 || (slots as number) > 5000)
+    ) {
+      fail(400, 'Sisa slot harus angka bulat 0 sampai 5000, atau dikosongkan.');
+    }
+
+    return {
+      status,
+      batchName:
+        raw.batchName === undefined
+          ? before?.batchName ?? ''
+          : textField(raw.batchName, 60, 'Periksa nama batch.', false),
+      opensAt,
+      closesAt,
+      slots: slots as number | null,
+      note:
+        raw.note === undefined
+          ? before?.note ?? ''
+          : textField(raw.note, 160, 'Periksa catatan status order.', false)
+    } satisfies OrderSettings;
+  }
+
   const image = imageField(raw.image, 'image');
 
   if (kind === 'home') {

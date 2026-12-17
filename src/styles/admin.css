@@ -207,6 +207,8 @@
 }
 .rail-item[aria-current="true"] .rail-count { color: var(--accent-ink); }
 .rail-label-short { display: none; }
+.rail-label-order-short { display: none; }
+.rail-label-order-long { display: inline; }
 
 .rail-tool {
   display: flex;
@@ -517,6 +519,47 @@
 }
 .preview-note .icon { width: 16px; height: 16px; color: var(--accent-ink); }
 .preview-note strong { color: var(--ink); font-weight: 620; }
+
+/* ---------- order status ---------- */
+.order-admin { display: grid; gap: 14px; }
+.order-admin .preview-note { margin-top: 0; }
+.order-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+.order-facts > div {
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: var(--r-sm);
+  background: var(--field);
+  box-shadow: var(--pressed-sm);
+}
+.order-facts dt {
+  color: var(--muted);
+  font-size: .69rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.order-facts dd {
+  margin: 3px 0 0;
+  font-size: .88rem;
+  font-weight: 560;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.order-help {
+  display: grid;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: var(--raised-sm);
+}
+.order-help strong { font-size: .92rem; font-weight: 620; }
+.order-help p { color: var(--muted); font-size: .85rem; line-height: 1.55; }
 
 /* ---------- login ---------- */
 .login {
@@ -854,11 +897,15 @@ input[type="file"]:enabled::file-selector-button:active {
    and fit all three tabs plus the recipe-book tool without a clipped chip. */
 @media (max-width: 680px) {
   .rail { gap: 6px; }
-  .rail-nav { gap: 8px; scroll-snap-type: none; }
-  .rail .rail-nav .rail-item { min-height: 44px; padding: 8px 10px; font-size: .78rem; }
+  .rail-nav { gap: 6px; scroll-snap-type: none; }
+  .rail .rail-nav .rail-item { min-height: 44px; padding: 8px 9px; font-size: .75rem; }
   .rail-item .icon { display: none; }
   .rail-item[aria-current="true"]::before { display: none; }
   .rail .rail-tool { width: 44px; height: 44px; }
+  .rail-label-short { display: inline; }
+  .rail-label-long { display: none; }
+  .rail-label-order-short { display: inline; }
+  .rail-label-order-long { display: none; }
 }
 
 /* The narrowest phones keep the third tab short instead of scrolling it. */

@@ -5,7 +5,7 @@ import { useRef, useState } from 'react';
 
 import { useFavorites } from '@/hooks/use-favorites';
 import { Icon, type IconName } from '@/components/ui/icon';
-import type { Product } from '@/lib/content/types';
+import type { OrderPhase, OrderSettings, Product } from '@/lib/content/types';
 import { DetailDialog } from './detail-dialog';
 import { ProductGrid } from './product-grid';
 
@@ -24,9 +24,11 @@ const CATEGORY_SAMPLES: Record<string, string> = {
 type CatalogBrowserProps = {
   products: Product[];
   instagram: string;
+  order: OrderSettings;
+  orderPhase: OrderPhase;
 };
 
-export function CatalogBrowser({ products, instagram }: CatalogBrowserProps) {
+export function CatalogBrowser({ products, instagram, order, orderPhase }: CatalogBrowserProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -140,6 +142,8 @@ export function CatalogBrowser({ products, instagram }: CatalogBrowserProps) {
         kind="product"
         item={selected}
         instagram={instagram}
+        order={order}
+        orderPhase={orderPhase}
         onClose={() => setSelected(null)}
       />
     </>

@@ -80,7 +80,7 @@ Aturan praktis saat menambah UI:
 
 ## Data dan sesi
 
-- `data/shop.sqlite` menyimpan katalog, artikel, beranda, resep, dan sesi admin.
+- `data/shop.sqlite` menyimpan katalog, artikel, beranda, status order, resep, dan sesi admin.
 - Enam resep bawaan (termasuk resep pelengkap) berada di `src/lib/recipes/seed.ts` dan otomatis
   dimasukkan saat database baru dibuat atau saat server pertama kali menyentuh database lama
   melalui migrasi skema v3. Resep dengan nama yang sama atau ID yang sudah ada tidak ditimpa,
@@ -95,6 +95,30 @@ Aturan praktis saat menambah UI:
 
 Hentikan server sebelum menyalin folder `data/` sebagai cadangan. Jangan commit isi `data/`.
 
+## Status order
+
+Toko tidak pernah "tutup": katalog, tips, dan resep tetap tayang, sementara strip status di bawah
+header menjelaskan batch mana yang sedang berjalan. Empat status tersedia di tab **Status order**:
+
+| Status | Yang tampil di toko |
+| --- | --- |
+| Tutup | "Order belum dibuka" + tombol tanya pesanan besar |
+| Terjadwal | "Batch terjadwal", tanggal buka, tombol pengingat |
+| Buka | "Order dibuka", sisa slot dan tanggal tutup, tombol pesan via Instagram |
+| Penuh | "Batch penuh", ajakan masuk waitlist |
+
+- `terjadwal` otomatis tampil **buka** saat tanggal buka tiba (zona Asia/Jakarta), dan batch buka
+  otomatis tampil **penuh** setelah tanggal tutup. Status lain murni manual, jadi pemilik bisa
+  menimpanya kapan saja.
+- Nama batch, tanggal buka/tutup, sisa slot, dan catatan singkat semuanya opsional. Bila catatan
+  dikosongkan, kalimatnya disusun otomatis dari status dan tanggal.
+- Status yang sama dipakai di header, strip status, dan dialog detail produk, sehingga tombolnya
+  tidak pernah menawarkan sesuatu yang belum bisa dipesan.
+- Pesanan besar atau kustom tetap bisa diajukan lewat Instagram pada status apa pun; tombol di
+  strip selalu tersedia. Ini jalur kedua di samping batch reguler.
+- Tombol admin berada di tab **Status order** pada `/admin`, lengkap dengan pratinjau strip dan
+  ringkasan nilai tersimpan. Bila tanggal batch mengubah tampilan, pratinjau menjelaskan alasannya.
+
 ## Halaman dan API
 
 | Rute | Keterangan |
@@ -102,12 +126,13 @@ Hentikan server sebelum menyalin folder `data/` sebagai cadangan. Jangan commit 
 | `/` | Beranda: dua slide hero, pratinjau katalog, artikel terbaru |
 | `/katalog` | Pencarian, filter kategori/favorit, dialog detail |
 | `/tips-resep` | Semua artikel yang tayang |
-| `/admin` | Masuk dan kelola produk, artikel, beranda |
+| `/admin` | Masuk dan kelola produk, artikel, beranda, status order |
 | `/admin/buku-resep` | Buku resep dan kalkulator bahan |
 
 API: `GET /api/catalog`, `POST /api/login`, `POST /api/logout`, `POST /api/upload`,
 `GET /api/admin`, `GET /api/admin/recipes`, `POST /api/admin/{products|articles|recipes}`,
-`PUT|DELETE /api/admin/{kind}/{id}`.
+`PUT|DELETE /api/admin/{kind}/{id}`. Entri `home` dan `order` hanya bisa diubah lewat
+`PUT /api/admin/{home|order}/{id}`; keduanya tidak bisa dibuat atau dihapus.
 
 URL lama (`/index.html`, `/katalog.html`, `/tips-resep.html`) dialihkan permanen oleh
 `next.config.ts`. Semua respons memakai header keamanan yang sama (CSP, nosniff, frame-ancestors).

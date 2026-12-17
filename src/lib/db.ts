@@ -4,7 +4,7 @@ import { dirname } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 
 import { refreshCatalogContent } from './content/refresh-catalog';
-import { articles as seedArticles, home as seedHome, products as seedProducts } from './content/seed';
+import { articles as seedArticles, home as seedHome, order as seedOrder, products as seedProducts } from './content/seed';
 import { DATABASE_FILE, UPLOADS_DIR } from './env';
 import { recipeSeeds } from './recipes/seed';
 
@@ -14,7 +14,7 @@ import { recipeSeeds } from './recipes/seed';
  */
 let connection: DatabaseSync | null = null;
 
-const SCHEMA_VERSION = 3;
+const SCHEMA_VERSION = 4;
 
 export function getDb(): DatabaseSync {
   if (connection) return connection;
@@ -48,6 +48,10 @@ export function getDb(): DatabaseSync {
 
   seedFirstRun(db);
   migrate(db);
+  // A row is required before the admin can PUT the status; the insert is
+  // idempotent, so it also repairs databases that reached the schema version
+  // before this entry existed.
+  seedOrderEntry(db);
   db.prepare('DELETE FROM session WHERE expires <= ?').run(Date.now());
 
   connection = db;
@@ -72,6 +76,7 @@ function seedFirstRun(db: DatabaseSync) {
     for (const article of seedArticles) {
       insert.run('articles', article.id, JSON.stringify(article));
     }
+    seedOrderEntry(db);
     seedRecipeEntries(db);
     setMeta(db, 'schema_version', String(SCHEMA_VERSION));
     db.exec('COMMIT');
@@ -92,6 +97,15 @@ function setMeta(db: DatabaseSync, key: string, value: string) {
   db.prepare(
     'INSERT INTO app_meta(key, value) VALUES(?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value'
   ).run(key, value);
+}
+
+/**
+ * Adds the order-status row once. Existing rows keep the owner's settings.
+ */
+function seedOrderEntry(db: DatabaseSync) {
+  db.prepare(
+    "INSERT INTO entry(kind, id, payload, rev) VALUES('order', 'order', ?, 1) ON CONFLICT(kind, id) DO NOTHING"
+  ).run(JSON.stringify(seedOrder));
 }
 
 /**
@@ -179,6 +193,7 @@ function migrate(db: DatabaseSync) {
 
     if (current < 2) refreshCatalogContent(db);
     if (current < 3) seedRecipeEntries(db);
+    if (current < 4) seedOrderEntry(db);
     setMeta(db, 'schema_version', String(SCHEMA_VERSION));
     db.exec('COMMIT');
   } catch (error) {

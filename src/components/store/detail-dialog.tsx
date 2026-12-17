@@ -4,13 +4,16 @@ import { Icon } from '@/components/ui/icon';
 import type { ReactNode } from 'react';
 import { Modal } from '@/components/ui/modal';
 import { formatPrice } from '@/lib/numbers';
-import type { Article, Product } from '@/lib/content/types';
+import { orderProductCopy } from '@/lib/content/order';
+import type { Article, OrderPhase, OrderSettings, Product } from '@/lib/content/types';
 
 type DetailDialogProps =
   | {
       kind: 'product';
       item: Product | null;
       instagram: string;
+      order: OrderSettings;
+      orderPhase: OrderPhase;
       favoriteAction?: ReactNode;
       onClose: () => void;
     }
@@ -24,6 +27,8 @@ export function DetailDialog(props: DetailDialogProps) {
   const { item, onClose } = props;
   const product = props.kind === 'product' ? props.item : null;
   const article = props.kind === 'article' ? props.item : null;
+  const productCopy =
+    props.kind === 'product' ? orderProductCopy(props.order, props.orderPhase) : null;
 
   return (
     <Modal open={Boolean(item)} onClose={onClose} labelId={item ? 'detail-title' : undefined}>
@@ -49,8 +54,12 @@ export function DetailDialog(props: DetailDialogProps) {
 
             <p className="multiline">{item.description}</p>
 
-            {props.kind === 'product' && product && (
+            {props.kind === 'product' && product && productCopy && (
               <>
+                <p className="detail-availability" data-phase={props.orderPhase}>
+                  <span className="detail-dot" aria-hidden="true" />
+                  {productCopy.availability}
+                </p>
                 <p className="detail-price">{formatPrice(product)}</p>
                 <a
                   className="button primary"
@@ -58,7 +67,7 @@ export function DetailDialog(props: DetailDialogProps) {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <Icon name="ig" /> Tanyakan via Instagram
+                  <Icon name="ig" /> {productCopy.cta}
                 </a>
                 {props.favoriteAction}
               </>
