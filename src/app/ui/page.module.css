@@ -1,0 +1,197 @@
+.page {
+  width: min(1080px, 100% - 2 * clamp(20px, 5vw, 64px));
+  margin-inline: auto;
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  padding-block: calc(20px + env(safe-area-inset-top)) calc(32px + env(safe-area-inset-bottom));
+}
+
+.header, .back {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.back {
+  gap: 8px;
+  min-height: 44px;
+  color: var(--ink-soft);
+  font-size: var(--type-body);
+  font-weight: 550;
+}
+
+.demo {
+  width: 100%;
+  margin: auto;
+  padding-block: clamp(32px, 7vh, 84px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(55%, 586px);
+  grid-template-areas: 'intro card' 'controls card';
+  align-items: center;
+  gap: 30px clamp(32px, 6vw, 88px);
+}
+
+.intro { grid-area: intro; align-self: end; }
+.intro h1 { font-size: clamp(2rem, 3.7vw, 3.15rem); }
+.intro p { max-width: 38ch; margin-top: 14px; color: var(--ink-soft); }
+
+.preview {
+  grid-area: card;
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+}
+
+.preview .switcher {
+  justify-self: center;
+  margin: 0;
+  max-width: 100%;
+}
+
+.preview .switcher button { min-height: 44px; padding-inline: 10px; }
+.preview .switcher button:active { box-shadow: none; }
+
+/* Overlay the play control, leaving links and the preview heart independent. */
+.page .trigger {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+}
+.page .trigger:focus-visible { outline-offset: -3px; }
+.recipe > span, .copy { pointer-events: none; }
+.recipe a { position: relative; }
+.recipe a, .copy a { pointer-events: auto; }
+.recipe a::before, .copy a::before { content: ''; position: absolute; inset: -7px; }
+.preview .recipe strong { color: var(--on-accent); }
+.preview .recipe[data-high] .recipeCategory { color: var(--on-accent); }
+.preview .recipe[data-high] .recipeCategory::before { background: currentColor; }
+
+.product {
+  display: flex;
+  flex-direction: column;
+  justify-self: center;
+  width: min(100%, 281px);
+  overflow: hidden;
+  isolation: isolate;
+}
+.product .copy { z-index: 3; }
+.product[data-high] .copy > :not(a) { color: var(--on-accent); }
+.product .favorite { z-index: 3; }
+
+/* The photo inherits the catalog's 200ms transform transition. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .product:hover img { transform: scale(1.035); }
+}
+
+@media (hover: none) and (prefers-reduced-motion: no-preference) {
+  .product[data-zoomed] img { transform: scale(1.035); }
+}
+
+.gallery { padding-block: 12px 32px; }
+.gallery p { margin: 10px 0 24px; color: var(--ink-soft); }
+.gallery .product { width: 100%; }
+
+@media (max-width: 980px) {
+  .gallery .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (hover: hover) {
+  .back:hover { color: var(--accent-ink); }
+  .preview .switcher button:hover, .page article .trigger:hover { box-shadow: none; }
+  .page article:has(.trigger:hover) { box-shadow: var(--raised-lg); }
+  .copy a:hover { background: var(--tint); }
+}
+
+.controls {
+  grid-area: controls;
+  align-self: start;
+  display: grid;
+  gap: 10px;
+}
+
+.controls label {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  font-size: var(--type-body);
+  font-weight: 550;
+}
+
+.controls label span {
+  color: var(--accent-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.controls input {
+  grid-column: 1 / -1;
+  width: 100%;
+  margin: 0;
+  height: 44px;
+  cursor: pointer;
+  appearance: none;
+  background: transparent;
+  border-radius: var(--r-sm);
+}
+
+.controls input::-webkit-slider-runnable-track {
+  height: 10px;
+  border-radius: var(--r-pill);
+  background: var(--field);
+  box-shadow: var(--pressed-sm);
+}
+
+.controls input::-moz-range-track {
+  height: 10px;
+  border-radius: var(--r-pill);
+  background: var(--field);
+  box-shadow: var(--pressed-sm);
+}
+
+.controls input::-webkit-slider-thumb {
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  margin-top: -7px;
+  border-radius: var(--r-pill);
+  background: var(--brand-gold);
+  box-shadow: inset 0 0 0 5px var(--surface-2), var(--raised-sm);
+}
+
+.controls input::-moz-range-thumb {
+  border: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--r-pill);
+  background: var(--brand-gold);
+  box-shadow: inset 0 0 0 5px var(--surface-2), var(--raised-sm);
+}
+
+.controls button { margin-top: 8px; justify-self: start; min-height: 48px; }
+
+
+@media (max-width: 720px) {
+  .page { padding-top: calc(12px + env(safe-area-inset-top)); }
+  .back { font-size: var(--type-small); gap: 4px; }
+  .demo {
+    width: min(100%, 420px);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'intro' 'card' 'controls';
+    padding-block: 24px 0;
+    gap: 22px;
+  }
+  .intro p { font-size: var(--type-body); margin-top: 8px; }
+  .preview { gap: 16px; }
+  .preview .switcher button { font-size: var(--type-small); padding-inline: 7px; }
+  .preview .recipe > span { padding: 5px 4px 5px 12px; }
+  .controls { gap: 2px; }
+  .controls button { justify-self: stretch; }
+  .gallery { margin: 36px auto 0; max-width: 520px; }
+  .gallery p { font-size: var(--type-body); margin-bottom: 18px; }
+}
+
+@media (max-width: 360px) {
+  .gallery .grid { grid-template-columns: minmax(0, 1fr); }
+}

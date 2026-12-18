@@ -28,7 +28,7 @@ export function ArticleList({ articles, variant, emptyMessage }: ArticleListProp
   return (
     <>
       {canFilter && (
-        <div className="slide-switch article-filter" role="group" aria-label="Kategori artikel">
+        <div className="slide-switch article-filter liquid-track" role="group" aria-label="Kategori artikel">
           {(['Semua', ...ARTICLE_CATEGORIES] as const).map((category) => (
             <button
               key={category}
@@ -50,6 +50,7 @@ export function ArticleList({ articles, variant, emptyMessage }: ArticleListProp
     </>
   );
 }
+
 
 function ArticleGrid({ articles, emptyMessage }: { articles: Article[]; emptyMessage: string }) {
   const [selected, setSelected] = useState<Article | null>(null);

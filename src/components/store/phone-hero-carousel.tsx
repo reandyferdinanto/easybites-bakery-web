@@ -83,7 +83,7 @@ export function PhoneHeroCarousel({ home }: { home: HomeContent }) {
           </div>
         ))}
       </div>
-      <div className="phone-hero-controls" role="group" aria-label="Kontrol slide">
+      <div className="phone-hero-controls liquid-track" role="group" aria-label="Kontrol slide">
         {slides.map((slide, index) => (
           <button type="button" key={slide.category} aria-pressed={active === index}
             aria-controls={`phone-slide-${index}`} onClick={() => selectSlide(index)}>

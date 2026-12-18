@@ -74,7 +74,7 @@ export function HeroCarousel({ home }: { home: HomeContent }) {
     >
       <div className="cover" data-category={slide.category}>
         <div className="hero-copy">
-          <div className="slide-switch" role="group" aria-label="Pilih slide">
+          <div className="slide-switch liquid-track" role="group" aria-label="Pilih slide">
             {slides.map((item, index) => (
               <button
                 key={item.category}

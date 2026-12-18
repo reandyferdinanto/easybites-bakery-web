@@ -39,10 +39,10 @@ export function OrderBanner({ order, phase, instagram, preview = false }: OrderB
           href={instagramUrl}
           target={preview ? undefined : '_blank'}
           rel={preview ? undefined : 'noopener noreferrer'}
+          aria-label={copy.cta}
+          title={copy.cta}
         >
           <Icon name="ig" />
-          <span className="order-cta-long">{copy.cta}</span>
-          <span className="order-cta-short">{copy.shortCta}</span>
         </a>
       </div>
     </section>

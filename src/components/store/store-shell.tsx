@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link, { useLinkStatus } from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 
@@ -46,15 +46,14 @@ export function StoreShell({ instagram, order, orderPhase, children }: StoreShel
             </Suspense>
           )}
 
-          <nav aria-label="Menu utama">
+          <nav className="liquid-track" aria-label="Menu utama">
             {NAV_ITEMS.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
                 aria-current={page === item.page ? 'page' : undefined}
               >
-                <Icon name={item.icon} />
-                {item.label}
+                <NavLabel item={item} />
               </Link>
             ))}
           </nav>
@@ -64,8 +63,10 @@ export function StoreShell({ instagram, order, orderPhase, children }: StoreShel
             href={instagramUrl}
             target="_blank"
             rel="noopener noreferrer"
+            aria-label={headerCta}
+            title={headerCta}
           >
-            <Icon name="ig" /> {headerCta}
+            <Icon name="ig" />
           </a>
         </div>
       </header>
@@ -107,6 +108,28 @@ export function StoreShell({ instagram, order, orderPhase, children }: StoreShel
         </div>
       </footer>
     </div>
+  );
+}
+
+function NavLabel({ item }: { item: (typeof NAV_ITEMS)[number] }) {
+  const { pending } = useLinkStatus();
+  const [pressed, setPressed] = useState(false);
+
+  return (
+    <span
+      className="nav-label"
+      data-pressed={pressed || undefined}
+      data-pending={pending || undefined}
+      onPointerDown={(event) => {
+        if (event.isPrimary && event.button === 0) setPressed(true);
+      }}
+      onPointerUp={() => setPressed(false)}
+      onPointerCancel={() => setPressed(false)}
+      onPointerLeave={() => setPressed(false)}
+    >
+      <Icon name={item.icon} />
+      {item.label}
+    </span>
   );
 }
 

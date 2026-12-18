@@ -40,7 +40,7 @@ export function HomeProducts({ products, instagram, order, orderPhase }: HomePro
   return (
     <>
       <div className="phone-catalog">
-        <div className="phone-filters" role="group" aria-label="Filter pilihan katalog">
+        <div className="phone-filters liquid-track" role="group" aria-label="Filter pilihan katalog">
           {(['Semua', ...PRODUCT_CATEGORIES] as const).map((name) => (
             <button key={name} type="button" aria-pressed={category === name} onClick={() => setCategory(name)}>
               {name}

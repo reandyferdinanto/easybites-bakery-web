@@ -1,7 +1,7 @@
 'use client';
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useRef, useState } from 'react';
+import { startTransition, useOptimistic, useRef, useState } from 'react';
 
 import { useFavorites } from '@/hooks/use-favorites';
 import { Icon, type IconName } from '@/components/ui/icon';
@@ -37,7 +37,9 @@ export function CatalogBrowser({ products, instagram, order, orderPhase }: Catal
   const gridRef = useRef<HTMLDivElement>(null);
 
   const requested = searchParams.get('kategori');
-  const category = TABS.some((tab) => tab.name === requested) ? requested! : 'Semua';
+  const [category, showCategory] = useOptimistic(
+    TABS.some((tab) => tab.name === requested) ? requested! : 'Semua'
+  );
   const query = (searchParams.get('q') ?? '').slice(0, 120);
   const search = query.trim().toLocaleLowerCase('id');
 
@@ -62,7 +64,11 @@ export function CatalogBrowser({ products, instagram, order, orderPhase }: Catal
     if (nextCategory === 'Semua') next.delete('kategori');
     else next.set('kategori', nextCategory);
     const nextQuery = next.toString();
-    router.replace(nextQuery ? `${pathname}?${nextQuery}` : pathname, { scroll: false });
+    // Move the indicator and filter the local products while the URL catches up.
+    startTransition(() => {
+      showCategory(nextCategory);
+      router.replace(nextQuery ? `${pathname}?${nextQuery}` : pathname, { scroll: false });
+    });
   }
 
   function handleFavorite(id: string) {
@@ -107,7 +113,7 @@ export function CatalogBrowser({ products, instagram, order, orderPhase }: Catal
             </span>
           </div>
 
-          <div className="tabs" role="group" aria-label="Filter katalog">
+          <div className="tabs liquid-track" role="group" aria-label="Filter katalog">
             {TABS.map((tab) => {
               const photo = tab.name === 'Semua' || tab.name === 'Favorit' ? null : categoryPhoto(tab.name);
               return (

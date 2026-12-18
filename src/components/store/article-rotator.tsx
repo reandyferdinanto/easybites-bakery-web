@@ -110,7 +110,7 @@ export function ArticleRotator({ articles, emptyMessage }: ArticleRotatorProps) 
             {count > 5 ? (
               <span className="rotator-count">{index + 1} dari {count}</span>
             ) : (
-              <div className="rotator-dots" role="group" aria-label="Pilih artikel">
+              <div className="rotator-dots liquid-track" role="group" aria-label="Pilih artikel">
                 {articles.map((article, i) => (
                   <button
                     key={article.id}

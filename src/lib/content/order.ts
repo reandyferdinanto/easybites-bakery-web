@@ -74,14 +74,14 @@ export type OrderCopy = {
   title: string;
   note: string;
   cta: string;
-  shortCta: string;
   headerCta: string;
 };
 
 /**
- * One source of truth for the strip below the header and the header button.
- * A custom note replaces the automatic sentence; the CTA never disappears,
- * so a closed batch still offers a next step instead of a dead end.
+ * One source of truth for the strip below the header and the header button's
+ * accessible label. A custom note replaces the automatic sentence; the CTA
+ * never disappears, so a closed batch still offers a next step instead of a
+ * dead end.
  */
 export function orderCopy(order: OrderSettings, phase: OrderPhase): OrderCopy {
   const batch = order.batchName.trim();
@@ -106,7 +106,6 @@ export function orderCopy(order: OrderSettings, phase: OrderPhase): OrderCopy {
         .filter(Boolean)
         .join(' '),
       cta: 'Pesan via Instagram',
-      shortCta: 'Pesan',
       headerCta: 'Pesan via IG'
     };
   }
@@ -121,7 +120,6 @@ export function orderCopy(order: OrderSettings, phase: OrderPhase): OrderCopy {
           ? `Dibuka ${opens}. Katalog dan resep tetap bisa dijelajahi.`
           : 'Tanggal buka belum diumumkan. Katalog dan resep tetap bisa dijelajahi.'),
       cta: 'Ingatkan saya',
-      shortCta: 'Ingatkan',
       headerCta: 'Ingatkan saya'
     };
   }
@@ -132,7 +130,6 @@ export function orderCopy(order: OrderSettings, phase: OrderPhase): OrderCopy {
       title: batch || 'Kuota habis',
       note: note || 'Masuk waitlist untuk kabar batch berikutnya.',
       cta: 'Masuk waitlist',
-      shortCta: 'Waitlist',
       headerCta: 'Waitlist'
     };
   }
@@ -142,7 +139,6 @@ export function orderCopy(order: OrderSettings, phase: OrderPhase): OrderCopy {
     title: batch || 'Tunggu kami di batch berikutnya',
     note: note || 'Pesanan besar tetap bisa diajukan lewat Instagram.',
     cta: 'Tanya kami',
-    shortCta: 'Tanya',
     headerCta: 'Tanya via IG'
   };
 }
