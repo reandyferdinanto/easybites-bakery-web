@@ -16,10 +16,6 @@ const TABS: Array<{ name: string; icon: IconName }> = [
   { name: 'Favorit', icon: 'heart' }
 ];
 
-const CATEGORY_SAMPLES: Record<string, string> = {
-  'Kue kering': 'nastar',
-  Roti: 'salt-bread'
-};
 
 type CatalogBrowserProps = {
   products: Product[];
@@ -94,13 +90,6 @@ export function CatalogBrowser({ products, instagram, order, orderPhase }: Catal
     });
   }
 
-  function categoryPhoto(name: string): string | null {
-    const sampleId = CATEGORY_SAMPLES[name];
-    const sample =
-      products.find((item) => item.category === name && item.id === sampleId) ??
-      products.find((item) => item.category === name);
-    return sample?.image ?? null;
-  }
 
   return (
     <>
@@ -114,23 +103,18 @@ export function CatalogBrowser({ products, instagram, order, orderPhase }: Catal
           </div>
 
           <div className="tabs liquid-track" role="group" aria-label="Filter katalog">
-            {TABS.map((tab) => {
-              const photo = tab.name === 'Semua' || tab.name === 'Favorit' ? null : categoryPhoto(tab.name);
-              return (
-                <button
-                  key={tab.name}
-                  type="button"
-                  data-category={tab.name}
-                  aria-pressed={tab.name === category}
-                  onClick={() => selectCategory(tab.name)}
-                >
-                  <span className="category-disc">
-                    {photo ? <img src={photo} alt="" /> : <Icon name={tab.icon} />}
-                  </span>
-                  {tab.name}
-                </button>
-              );
-            })}
+            {TABS.map((tab) => (
+              <button
+                key={tab.name}
+                type="button"
+                data-category={tab.name}
+                aria-pressed={tab.name === category}
+                onClick={() => selectCategory(tab.name)}
+              >
+                <Icon name={tab.icon} />
+                {tab.name}
+              </button>
+            ))}
           </div>
         </div>
 
