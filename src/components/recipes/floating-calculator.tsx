@@ -3,6 +3,7 @@
 import {
   useCallback,
   useEffect,
+  useId,
   useReducer,
   useRef,
   useState,
@@ -118,6 +119,11 @@ const TIMER_CHIME_CYCLE_MS = 1_000;
 const TIMER_CHIME_TONES = [880, 660, 880] as const;
 const TIMER_CHIME_TONE_GAP_SECONDS = 0.22;
 const TIMER_CHIME_TONE_LENGTH_SECONDS = 0.2;
+/** One 24px displayed period fits in 150% width so drifting by one period loops. */
+const LAUNCHER_LIQUID_BACK_WAVE =
+  'M0 8 C8 11 16 11 24 8 S40 5 48 8 S64 11 72 8 S88 5 96 8 S112 11 120 8 S136 5 144 8 V48 H0 Z';
+const LAUNCHER_LIQUID_FRONT_WAVE =
+  'M0 6 C8 3 16 3 24 6 S40 9 48 6 S64 3 72 6 S88 9 96 6 S112 3 120 6 S136 9 144 6 V48 H0 Z';
 
 const TIMER_STATUS_LABELS: Record<TimerStatus, string> = {
   idle: 'Siap',
@@ -435,6 +441,8 @@ export function FloatingCalculator() {
   const announcedFinishedRef = useRef<Set<string>>(new Set());
   const audioContextRef = useRef<AudioContext | null>(null);
   const ringTimeoutRef = useRef<number | null>(null);
+  const liquidId = useId().replace(/[^a-zA-Z0-9]/g, '');
+  const liquidGradientId = `floating-calc-liquid-gradient-${liquidId}`;
 
   const openTool = useCallback((tab: ToolTab) => {
     setActiveTab(tab);
@@ -988,6 +996,7 @@ export function FloatingCalculator() {
         hidden={open}
         data-menu-open={menuOpen ? 'true' : 'false'}
         data-direction={fanDirection}
+        data-timer-running={hasRunningTimers ? 'true' : undefined}
         style={launcherStyle}
       >
         <button
@@ -1004,6 +1013,41 @@ export function FloatingCalculator() {
           onPointerUp={(event) => finishLauncherPointer(event, false)}
           onPointerCancel={(event) => finishLauncherPointer(event, true)}
         >
+          {hasRunningTimers && (
+            <span className="floating-calc-liquid" aria-hidden="true">
+              <span className="floating-calc-liquid-rise">
+                <svg
+                  className="floating-calc-liquid-wave floating-calc-liquid-wave--back"
+                  viewBox="0 0 144 48"
+                  preserveAspectRatio="none"
+                  focusable="false"
+                >
+                  <path d={LAUNCHER_LIQUID_BACK_WAVE} fill="var(--brand-gold)" opacity=".48" />
+                </svg>
+                <svg
+                  className="floating-calc-liquid-wave floating-calc-liquid-wave--front"
+                  viewBox="0 0 144 48"
+                  preserveAspectRatio="none"
+                  focusable="false"
+                >
+                  <defs>
+                    <linearGradient id={liquidGradientId} x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stopColor="var(--brand-gold)" />
+                      <stop offset="1" stopColor="var(--accent)" />
+                    </linearGradient>
+                  </defs>
+                  <path d={LAUNCHER_LIQUID_FRONT_WAVE} fill={`url(#${liquidGradientId})`} />
+                </svg>
+                <span className="floating-calc-liquid-bubbles">
+                  <span className="floating-calc-liquid-bubble" />
+                  <span className="floating-calc-liquid-bubble" />
+                  <span className="floating-calc-liquid-bubble" />
+                  <span className="floating-calc-liquid-bubble" />
+                  <span className="floating-calc-liquid-bubble" />
+                </span>
+              </span>
+            </span>
+          )}
           <Icon name="plus" />
           {finishedCount > 0 && !menuOpen && (
             <span className="floating-calc-launcher-badge" aria-hidden="true">
