@@ -7,6 +7,7 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Icon } from '@/components/ui/icon';
 import { apiRequest, ClientApiError } from '@/lib/client/api';
 import type { RevisionedRecipe } from '@/lib/recipes/types';
+import { FloatingCalculator } from './floating-calculator';
 import { RecipeDetail } from './recipe-detail';
 import { RecipeEditor } from './recipe-editor';
 
@@ -193,6 +194,8 @@ export function RecipeBook({ initialRecipes }: { initialRecipes: RevisionedRecip
         onCancel={() => setDeleting(null)}
         onConfirm={confirmDelete}
       />
+
+      <FloatingCalculator />
     </>
   );
 }

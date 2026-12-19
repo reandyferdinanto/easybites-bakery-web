@@ -20,7 +20,16 @@ export type IconName =
   | 'image'
   | 'check'
   | 'chevron-right'
-  | 'calendar';
+  | 'calendar'
+  | 'calculator'
+  | 'backspace'
+  | 'grip'
+  | 'timer'
+  | 'play'
+  | 'pause'
+  | 'replay'
+  | 'chevron-up'
+  | 'chevron-down';
 
 type IconProps = Omit<SVGProps<SVGSVGElement>, 'name'> & {
   name: IconName;

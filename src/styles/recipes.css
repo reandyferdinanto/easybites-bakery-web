@@ -698,3 +698,788 @@
   .presets button,
   .calculator-chevron { transition: none; }
 }
+
+/* ---------- kalkulator mengambang ---------- */
+/* Registered ends let the operator thumb stretch while moving, then settle.
+   Same idiom as .liquid-track in store.css, kept local to this route's sheet. */
+@property --liquid-lead {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+@property --liquid-tail {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
+.floating-calc-launcher {
+  position: fixed;
+  right: max(12px, env(safe-area-inset-right, 0px));
+  top: clamp(
+    calc(12px + env(safe-area-inset-top, 0px)),
+    var(--calc-launcher-top, 62dvh),
+    calc(100dvh - 48px - 12px - env(safe-area-inset-bottom, 0px))
+  );
+  z-index: 21;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  box-shadow: var(--raised);
+  color: var(--accent-ink);
+  touch-action: none;
+  cursor: grab;
+  transform: scale(1);
+}
+.floating-calc-launcher .icon { width: 20px; height: 20px; }
+.floating-calc-launcher-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: var(--r-pill);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: .66rem;
+  font-weight: 720;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  box-shadow: var(--raised-sm);
+}
+.floating-calc-launcher[data-dragging="true"] { cursor: grabbing; }
+@media (hover: hover) {
+  .admin .floating-calc-launcher:not(:disabled):hover {
+    background: var(--tint-soft);
+    box-shadow: var(--raised-lg);
+  }
+}
+.admin .floating-calc-launcher:not(:disabled):active,
+.admin .floating-calc-launcher[data-dragging="true"]:not(:disabled) {
+  box-shadow: var(--pressed);
+  transform: scale(.93);
+  transition-duration: 0s;
+}
+
+.floating-calc-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 22;
+  background: color-mix(in srgb, var(--scrim) 42%, transparent);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.floating-calc-backdrop[data-open="true"] {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+body:has(.floating-calc-backdrop[data-open="true"]) { overflow: hidden; }
+
+.floating-calc-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 23;
+  display: flex;
+  flex-direction: column;
+  width: min(360px, calc(100vw - 40px));
+  padding: calc(14px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) 16px;
+  border-radius: var(--r-xl) 0 0 var(--r-xl);
+  background: var(--surface-2);
+  box-shadow: var(--raised-lg);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  transform: translateX(100%);
+  visibility: hidden;
+  opacity: 1;
+  pointer-events: none;
+}
+.floating-calc-panel[data-open="true"] {
+  transform: translateX(0);
+  visibility: visible;
+  pointer-events: auto;
+}
+/* The panel is only a focus host like a native dialog; its controls keep the ring. */
+.floating-calc-panel:focus-visible { outline: none; }
+.floating-calc-panel * { touch-action: pan-y; }
+
+.floating-calc-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  margin-bottom: 12px;
+  touch-action: pan-y;
+  user-select: none;
+}
+.floating-calc-grip {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 44px;
+  color: var(--muted);
+}
+.floating-calc-grip .icon { width: 18px; height: 18px; }
+.floating-calc-heading {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 1px;
+  min-width: 0;
+}
+.floating-calc-panel .floating-calc-title {
+  margin: 0;
+  color: var(--ink);
+  font-size: 1.02rem;
+  font-weight: 620;
+  line-height: 1.2;
+  letter-spacing: -.02em;
+}
+.floating-calc-sub {
+  margin: 0;
+  color: var(--muted);
+  font-size: .72rem;
+  font-weight: 520;
+  line-height: 1.3;
+}
+.floating-calc-sub-desktop { display: none; }
+
+.floating-calc-tabs {
+  --track-gap: 4px;
+  --track-fill: var(--tint-soft);
+  --track-radius: var(--r-pill);
+  --track-shadow: var(--raised-sm);
+  --liquid-index: 0;
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: var(--track-gap);
+  flex: none;
+  margin-bottom: 14px;
+  padding: 4px;
+  border-radius: var(--r-pill);
+  background: var(--field);
+  box-shadow: var(--pressed-sm);
+}
+.floating-calc-tabs::before {
+  content: '';
+  position: absolute;
+  grid-area: 1 / 1 / 2 / 2;
+  inset: 0;
+  pointer-events: none;
+  border-radius: var(--track-radius);
+  background: var(--track-fill);
+  box-shadow: var(--track-shadow);
+  --step: calc(100% + var(--track-gap));
+  --liquid-lead: var(--liquid-index);
+  --liquid-tail: var(--liquid-index);
+  --stretch: max(calc(var(--liquid-lead) - var(--liquid-tail)), calc(var(--liquid-tail) - var(--liquid-lead)));
+  transform: translateX(calc((var(--liquid-lead) + var(--liquid-tail)) * var(--step) / 2))
+    scale(calc(1 + var(--stretch)), max(.7, 1 - var(--stretch) * .2));
+}
+.floating-calc-tabs > button { position: relative; }
+.floating-calc-tabs:has(> :nth-child(2)[aria-pressed="true"]) { --liquid-index: 1; }
+.floating-calc-tabs > button {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: var(--r-pill);
+  background: transparent;
+  box-shadow: none;
+  color: var(--ink-soft);
+  font-size: .92rem;
+  font-weight: 570;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.floating-calc-tabs > button .icon { width: 18px; height: 18px; }
+.floating-calc-tabs > button[aria-pressed="true"] { color: var(--accent-ink); font-weight: 650; }
+.floating-calc-tabs > button:focus-visible { outline-offset: 0; }
+@media (hover: hover) {
+  .admin .floating-calc-tabs > button:not(:disabled):hover {
+    background: transparent;
+    box-shadow: none;
+    color: var(--accent-ink);
+  }
+}
+.admin .floating-calc-tabs > button:not(:disabled):active {
+  background: transparent;
+  box-shadow: none;
+  color: var(--accent-ink);
+}
+
+.floating-calc-close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-pill);
+  background: var(--card);
+  box-shadow: var(--raised-sm);
+  color: var(--ink-soft);
+}
+.floating-calc-close .icon { width: 16px; height: 16px; }
+@media (hover: hover) {
+  .admin .floating-calc-close:not(:disabled):hover {
+    background: var(--surface-2);
+    box-shadow: var(--raised);
+    color: var(--accent-ink);
+  }
+}
+.admin .floating-calc-close:not(:disabled):active {
+  box-shadow: var(--pressed);
+  transition-duration: 0s;
+}
+
+.floating-calc-display {
+  display: grid;
+  gap: 6px;
+  min-height: 6rem;
+  padding: 14px 16px;
+  border-radius: var(--r-lg);
+  background: var(--field);
+  box-shadow: var(--pressed);
+  text-align: right;
+  overflow: hidden;
+}
+.floating-calc-expression {
+  margin: 0;
+  min-height: 1.1em;
+  color: var(--muted);
+  font-size: .78rem;
+  font-weight: 550;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.floating-calc-expression.is-error { color: var(--danger); font-weight: 620; }
+.floating-calc-value {
+  display: block;
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(1.75rem, 6vw, 2.05rem);
+  font-weight: 560;
+  line-height: 1.08;
+  letter-spacing: -.045em;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.floating-calc-value.is-long { font-size: 1.5rem; }
+.floating-calc-value.is-longest { font-size: 1.15rem; letter-spacing: -.03em; }
+
+.floating-calc-pad {
+  --calc-key-height: 3.125rem;
+  --calc-key-gap: .5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+  gap: var(--calc-key-gap);
+  margin-top: 14px;
+}
+.floating-calc-keys {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: var(--calc-key-height);
+  gap: var(--calc-key-gap);
+  min-width: 0;
+}
+.floating-calc-side {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: var(--calc-key-gap);
+  min-width: 0;
+}
+.floating-calc-key {
+  display: grid;
+  place-items: center;
+  min-height: var(--calc-key-height);
+  padding: 0 4px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: var(--raised-sm);
+  color: var(--ink);
+  font: 560 1.14rem/1 var(--heading);
+  font-variant-numeric: tabular-nums;
+  transform: scale(1);
+}
+.floating-calc-key .icon { width: 17px; height: 17px; }
+.floating-calc-key--fn {
+  color: var(--ink-soft);
+  font-size: .9rem;
+  font-weight: 620;
+}
+.floating-calc-equals {
+  background: var(--action-bg);
+  color: var(--action-ink);
+  font-size: 1.35rem;
+  font-weight: 620;
+}
+@media (hover: hover) {
+  .admin .floating-calc-key:not(:disabled):hover {
+    background: var(--surface-2);
+    box-shadow: var(--raised);
+    color: var(--accent-ink);
+  }
+}
+.admin .floating-calc-key:not(:disabled):active {
+  background: var(--field);
+  box-shadow: var(--pressed-sm);
+  transform: scale(.96);
+  transition-duration: 0s;
+}
+
+.floating-calc-ops {
+  /* 14rem = 5 key rows + 4 gaps minus the equals key row and its gap. */
+  --ops-gap: .25rem;
+  --ops-pad: .25rem;
+  --ops-row: calc((14rem - 2 * var(--ops-pad) - 3 * var(--ops-gap)) / 4);
+  --ops-step: calc(var(--ops-row) + var(--ops-gap));
+  --liquid-index: 0;
+  position: relative;
+  display: grid;
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  gap: var(--ops-gap);
+  min-height: 0;
+  padding: var(--ops-pad);
+  border-radius: var(--r-md);
+  background: var(--field);
+  box-shadow: var(--pressed-sm);
+}
+.floating-calc-ops > button {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  box-shadow: none;
+  color: var(--ink-soft);
+  font: 560 1.14rem/1 var(--heading);
+  font-variant-numeric: tabular-nums;
+}
+.floating-calc-ops > button[aria-pressed="true"] { color: var(--accent-ink); font-weight: 620; }
+.floating-calc-ops::before {
+  content: '';
+  position: absolute;
+  top: var(--ops-pad);
+  left: var(--ops-pad);
+  right: var(--ops-pad);
+  height: var(--ops-row);
+  pointer-events: none;
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  box-shadow: var(--raised-sm);
+  --liquid-lead: var(--liquid-index);
+  --liquid-tail: var(--liquid-index);
+  --stretch: max(calc(var(--liquid-lead) - var(--liquid-tail)), calc(var(--liquid-tail) - var(--liquid-lead)));
+  transform: translateY(calc((var(--liquid-lead) + var(--liquid-tail)) * var(--ops-step) / 2))
+    scale(max(.72, 1 - var(--stretch) * .22), calc(1 + var(--stretch) * .55));
+  opacity: 0;
+}
+.floating-calc-ops:has(> button[aria-pressed="true"])::before { opacity: 1; }
+.floating-calc-ops:has(> :nth-child(2)[aria-pressed="true"]) { --liquid-index: 1; }
+.floating-calc-ops:has(> :nth-child(3)[aria-pressed="true"]) { --liquid-index: 2; }
+.floating-calc-ops:has(> :nth-child(4)[aria-pressed="true"]) { --liquid-index: 3; }
+@media (hover: hover) {
+  .admin .floating-calc-ops > button:not(:disabled):hover {
+    background: transparent;
+    box-shadow: none;
+    color: var(--accent-ink);
+  }
+}
+.admin .floating-calc-ops > button:not(:disabled):active {
+  background: transparent;
+  box-shadow: none;
+}
+
+.floating-timer {
+  display: grid;
+  gap: 12px;
+}
+.floating-timer .floating-calc-foot { margin-top: 0; }
+
+.floating-timer-setter {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border-radius: var(--r-lg);
+  background: var(--field);
+  box-shadow: var(--pressed-sm);
+}
+.floating-timer-setter-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 18px;
+}
+.floating-timer-setter-title {
+  color: var(--ink);
+  font-size: .82rem;
+  font-weight: 620;
+  letter-spacing: -.01em;
+}
+.floating-timer-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-size: .7rem;
+  font-weight: 520;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.floating-timer-hint .icon { width: 13px; height: 13px; }
+
+.floating-timer-dials {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.floating-timer-dial {
+  display: grid;
+  grid-template-rows: auto auto auto auto;
+  align-content: center;
+  justify-items: center;
+  gap: 2px;
+  min-height: 104px;
+  padding: 6px 8px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: var(--raised-sm);
+  color: var(--ink);
+  cursor: ns-resize;
+  user-select: none;
+  touch-action: none;
+}
+.floating-calc-panel .floating-timer-dial { touch-action: none; }
+.floating-timer-dial-chevron {
+  width: 14px;
+  height: 14px;
+  color: var(--muted);
+}
+.floating-timer-dial-value {
+  color: var(--ink);
+  font-size: 1.7rem;
+  font-weight: 570;
+  line-height: 1.05;
+  letter-spacing: -.04em;
+  font-variant-numeric: tabular-nums;
+}
+.floating-timer-dial-unit {
+  color: var(--muted);
+  font-size: .7rem;
+  font-weight: 560;
+  line-height: 1.2;
+}
+@media (hover: hover) {
+  .floating-timer-dial:hover {
+    background: var(--surface-2);
+    box-shadow: var(--raised);
+  }
+}
+.floating-timer-dial[data-dragging="true"],
+.floating-timer-dial:active {
+  background: var(--surface-2);
+  box-shadow: var(--pressed-sm);
+  cursor: grabbing;
+  transition-duration: 0s;
+}
+
+.floating-timer-add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--r-pill);
+  background: var(--action-bg);
+  box-shadow: var(--raised-sm);
+  color: var(--action-ink);
+  font-size: .92rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.floating-timer-add .icon { width: 16px; height: 16px; }
+@media (hover: hover) {
+  .admin .floating-timer-add:not(:disabled):hover {
+    background: var(--action-bg-hover);
+    box-shadow: var(--raised);
+    color: var(--action-ink);
+  }
+}
+.admin .floating-timer-add:not(:disabled):active {
+  background: var(--field);
+  box-shadow: var(--pressed-sm);
+  color: var(--action-ink);
+  transition-duration: 0s;
+}
+
+.floating-timer-empty {
+  margin: 0;
+  padding: 12px;
+  border-radius: var(--r-md);
+  background: var(--field);
+  box-shadow: var(--pressed-sm);
+  color: var(--muted);
+  font-size: .78rem;
+  font-weight: 520;
+  line-height: 1.42;
+  text-align: center;
+}
+
+.floating-timer-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.floating-timer-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 10px 13px 12px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: var(--raised-sm);
+}
+.floating-timer-item[data-status="finished"] { background: var(--tint-soft); }
+.floating-timer-readout {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+.floating-timer-clock {
+  color: var(--ink);
+  font-size: clamp(1.45rem, 5vw, 1.65rem);
+  font-weight: 570;
+  line-height: 1.05;
+  letter-spacing: -.035em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.floating-timer-state {
+  color: var(--muted);
+  font-size: .72rem;
+  font-weight: 580;
+  line-height: 1.2;
+}
+.floating-timer-item[data-status="running"] .floating-timer-state,
+.floating-timer-item[data-status="finished"] .floating-timer-state { color: var(--accent-ink); }
+
+.floating-timer-actions {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 6px;
+}
+.floating-timer-action {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  box-shadow: var(--raised-sm);
+  color: var(--ink-soft);
+  transform: scale(1);
+}
+.floating-timer-action .icon { width: 17px; height: 17px; }
+.floating-timer-action--primary {
+  background: var(--action-bg);
+  color: var(--action-ink);
+}
+.floating-timer-action--danger { color: var(--danger); }
+@media (hover: hover) {
+  .admin .floating-timer-action:not(:disabled):hover {
+    background: var(--surface-2);
+    box-shadow: var(--raised);
+    color: var(--accent-ink);
+  }
+  .admin .floating-timer-action--primary:not(:disabled):hover {
+    background: var(--action-bg-hover);
+    color: var(--action-ink);
+  }
+  .admin .floating-timer-action--danger:not(:disabled):hover {
+    background: var(--danger-bg);
+    color: var(--danger);
+  }
+}
+.admin .floating-timer-action:not(:disabled):active {
+  background: var(--field);
+  box-shadow: var(--pressed-sm);
+  transform: scale(.94);
+  transition-duration: 0s;
+}
+.admin .floating-timer-action--primary:not(:disabled):active { color: var(--action-ink); }
+
+.floating-timer-progress {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 5px;
+  height: 4px;
+  border-radius: var(--r-pill);
+  background: var(--field);
+  overflow: hidden;
+}
+.floating-timer-progress > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transform-origin: left center;
+  transform: scaleX(var(--timer-progress, 1));
+}
+.floating-timer-item[data-status="finished"] .floating-timer-progress > span {
+  background: var(--accent-ink);
+}
+
+.floating-calc-live {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.floating-calc-foot {
+  display: none;
+  margin: 12px 2px 0;
+  color: var(--muted);
+  font-size: .72rem;
+  font-weight: 520;
+  line-height: 1.4;
+  text-align: center;
+}
+
+@media (max-width: 359px) {
+  .floating-timer-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: stretch;
+  }
+  .floating-timer-readout { justify-items: start; }
+  .floating-timer-actions { justify-content: flex-end; }
+}
+
+@media (min-width: 1025px) {
+  .floating-calc-backdrop { background: color-mix(in srgb, var(--scrim) 78%, transparent); }
+  .floating-calc-panel {
+    top: 50%;
+    left: 50%;
+    right: auto;
+    bottom: auto;
+    width: min(360px, calc(100vw - 32px));
+    max-height: calc(100dvh - 32px);
+    padding: 16px;
+    border-radius: var(--r-xl);
+    touch-action: auto;
+    transform: translate(-50%, -48%) translate(var(--calc-drag-x, 0px), var(--calc-drag-y, 0px)) scale(.97);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .floating-calc-panel[data-open="true"] {
+    transform: translate(-50%, -50%) translate(var(--calc-drag-x, 0px), var(--calc-drag-y, 0px)) scale(1);
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+  .floating-calc-head {
+    cursor: grab;
+    touch-action: none;
+  }
+  .floating-calc-panel[data-dragging="true"] .floating-calc-head { cursor: grabbing; }
+  .floating-calc-sub-drawer { display: none; }
+  .floating-calc-sub-desktop { display: inline; }
+  .floating-calc-foot { display: block; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .floating-calc-launcher {
+    transition: transform 240ms var(--ease-spring), box-shadow 140ms var(--ease-out), background-color 140ms var(--ease-out), color 140ms var(--ease-out);
+  }
+  .floating-calc-backdrop {
+    transition: opacity 180ms var(--ease-out), visibility 0s linear 180ms;
+  }
+  .floating-calc-backdrop[data-open="true"] {
+    transition: opacity 180ms var(--ease-out), visibility 0s linear 0s;
+  }
+  .floating-calc-panel {
+    transition: transform 280ms var(--ease-out), opacity 180ms var(--ease-out), visibility 0s linear 280ms;
+  }
+  .floating-calc-panel[data-open="true"] {
+    transition: transform 280ms var(--ease-out), opacity 180ms var(--ease-out), visibility 0s linear 0s;
+  }
+  .floating-calc-panel[data-dragging="true"],
+  .floating-calc-panel[data-swiping="true"] { transition: none; }
+  .floating-calc-close {
+    transition: background-color 140ms var(--ease-out), box-shadow 140ms var(--ease-out), color 140ms var(--ease-out);
+  }
+  .floating-calc-key {
+    transition: transform 220ms var(--ease-spring), background-color 140ms var(--ease-out), box-shadow 140ms var(--ease-out), color 140ms var(--ease-out);
+  }
+  .floating-calc-ops > button { transition: color 140ms var(--ease-out); }
+  .floating-calc-ops::before {
+    transition: --liquid-lead 190ms var(--ease-out), --liquid-tail 290ms var(--ease-liquid-tail), opacity 140ms var(--ease-out);
+  }
+  .floating-calc-tabs > button { transition: color 140ms var(--ease-out); }
+  .floating-calc-tabs::before {
+    transition: --liquid-lead 210ms var(--ease-out), --liquid-tail 300ms var(--ease-liquid-tail);
+  }
+  .floating-calc-launcher-badge { transition: background-color 140ms var(--ease-out); }
+  .floating-timer-dial {
+    transition: background-color 140ms var(--ease-out), box-shadow 140ms var(--ease-out);
+  }
+  .floating-timer-add {
+    transition: background-color 140ms var(--ease-out), box-shadow 140ms var(--ease-out), color 140ms var(--ease-out);
+  }
+  .floating-timer-action {
+    transition: transform 220ms var(--ease-spring), background-color 140ms var(--ease-out), box-shadow 140ms var(--ease-out), color 140ms var(--ease-out);
+  }
+  .floating-timer-progress > span { transition: transform 260ms linear; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floating-calc-launcher,
+  .floating-calc-key,
+  .floating-calc-close,
+  .floating-calc-panel,
+  .floating-calc-backdrop,
+  .floating-calc-ops::before,
+  .floating-calc-tabs > button,
+  .floating-calc-tabs::before,
+  .floating-timer-dial,
+  .floating-timer-add,
+  .floating-timer-action,
+  .floating-timer-progress > span { transition: none; animation: none; }
+}
