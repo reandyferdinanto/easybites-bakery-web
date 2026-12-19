@@ -110,6 +110,8 @@ const HOUR_DRAG_STEP_PX = 14;
 const MINUTE_DRAG_STEP_PX = 6;
 const HOUR_PAGE_STEP = 1;
 const MINUTE_PAGE_STEP = 5;
+/** Two 48px satellites plus 12px gaps need this much room above the launcher. */
+const FAN_UP_MIN_TOP = 48 * 2 + 12 * 2 + 12;
 
 const TIMER_STATUS_LABELS: Record<TimerStatus, string> = {
   idle: 'Siap',
@@ -373,6 +375,7 @@ function TimerDial({
 
 export function FloatingCalculator() {
   const [open, setOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<ToolTab>('calculator');
   const [state, dispatch] = useReducer(calculatorReducer, createInitialCalculatorState());
   const [timers, dispatchTimers] = useReducer(kitchenTimerReducer, EMPTY_TIMERS);
@@ -386,6 +389,7 @@ export function FloatingCalculator() {
   const [modalDragging, setModalDragging] = useState(false);
   const [swipeOffset, setSwipeOffset] = useState<number | null>(null);
 
+  const fanRef = useRef<HTMLDivElement>(null);
   const launcherRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const wasOpenRef = useRef(false);
@@ -402,19 +406,44 @@ export function FloatingCalculator() {
   const announcedFinishedRef = useRef<Set<string>>(new Set());
   const audioContextRef = useRef<AudioContext | null>(null);
 
-  const openCalculator = useCallback(() => {
+  const openTool = useCallback((tab: ToolTab) => {
+    setActiveTab(tab);
     setDragOffset({ x: 0, y: 0 });
     setSwipeOffset(null);
+    setMenuOpen(false);
     setOpen(true);
   }, []);
 
   const closeCalculator = useCallback(() => {
+    setMenuOpen(false);
     modalDragRef.current = null;
     swipeRef.current = null;
     setModalDragging(false);
     setSwipeOffset(null);
     setOpen(false);
   }, []);
+
+  // The floating fan menu closes on Escape or any pointer press outside of it.
+  useEffect(() => {
+    if (!menuOpen || open) return;
+    const handlePointerDown = (event: PointerEvent) => {
+      const target = event.target;
+      if (target instanceof Node && fanRef.current?.contains(target)) return;
+      setMenuOpen(false);
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      setMenuOpen(false);
+      launcherRef.current?.focus({ preventScroll: true });
+    };
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [menuOpen, open]);
 
   // Timers live in localStorage so running countdowns survive a reload; read after
   // mount to keep the server-rendered markup identical.
@@ -452,7 +481,9 @@ export function FloatingCalculator() {
   }, [hasRunningTimers]);
 
   // Announce and chime once per timer that reaches zero while this widget is mounted.
+  // Wait for hydration so finished timers restored from storage are not announced again.
   useEffect(() => {
+    if (!timersLoaded) return;
     const finishedIds = new Set(
       timers.filter((timer) => timer.status === 'finished').map((timer) => timer.id)
     );
@@ -477,7 +508,7 @@ export function FloatingCalculator() {
     } else {
       play();
     }
-  }, [timers]);
+  }, [timers, timersLoaded]);
 
   useEffect(() => {
     const stored = readStoredLauncherRatio();
@@ -512,7 +543,7 @@ export function FloatingCalculator() {
     return () => window.cancelAnimationFrame(frame);
   }, [open]);
 
-  // Switching tabs or adding timers changes the panel height; keep a dragged modal on screen.
+  // Opening another tool or adding timers changes the panel height; keep a dragged modal on screen.
   const timerCount = timers.length;
   useEffect(() => {
     if (!open) return;
@@ -640,6 +671,7 @@ export function FloatingCalculator() {
     if (!drag.moved) {
       if (Math.abs(dy) < LAUNCHER_DRAG_THRESHOLD) return;
       drag.moved = true;
+      setMenuOpen(false);
       setLauncherDragging(true);
     }
     setLauncherTop(clampLauncherTop(drag.startTop + dy));
@@ -675,7 +707,7 @@ export function FloatingCalculator() {
       suppressLauncherClickRef.current = false;
       return;
     }
-    openCalculator();
+    setMenuOpen((current) => !current);
   }
 
   function handlePanelPointerDown(event: ReactPointerEvent<HTMLDivElement>) {
@@ -842,11 +874,15 @@ export function FloatingCalculator() {
         : 'floating-calc-value';
 
   const finishedCount = timers.filter((timer) => timer.status === 'finished').length;
-  const launcherLabel =
-    finishedCount > 0
-      ? `Buka kalkulator dan timer, ${finishedCount} timer selesai`
-      : 'Buka kalkulator dan timer';
-  const launcherIcon: IconName = activeTab === 'timer' ? 'timer' : 'calculator';
+  const toolTitle = activeTab === 'timer' ? 'Timer' : 'Kalkulator';
+  const launcherLabel = menuOpen
+    ? 'Tutup menu kalkulator dan timer'
+    : finishedCount > 0
+      ? `Buka menu kalkulator dan timer, ${finishedCount} timer selesai`
+      : 'Buka menu kalkulator dan timer';
+  const timerMenuLabel =
+    finishedCount > 0 ? `Buka timer, ${finishedCount} timer selesai` : 'Buka timer';
+  const fanDirection = launcherTop !== null && launcherTop >= FAN_UP_MIN_TOP ? 'up' : 'down';
   const draftDurationMs = timerDurationMs(draftHours, draftMinutes);
   const timersFull = timers.length >= MAX_KITCHEN_TIMERS;
   const addDisabled = draftDurationMs <= 0 || timersFull;
@@ -861,30 +897,72 @@ export function FloatingCalculator() {
 
   return (
     <>
-      <button
-        ref={launcherRef}
-        type="button"
-        className="floating-calc-launcher"
-        aria-label={launcherLabel}
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        aria-controls="floating-calc-panel"
+      <div
+        ref={fanRef}
+        className="floating-calc-fan"
         hidden={open}
-        data-dragging={launcherDragging ? 'true' : undefined}
+        data-menu-open={menuOpen ? 'true' : 'false'}
+        data-direction={fanDirection}
         style={launcherStyle}
-        onClick={handleLauncherClick}
-        onPointerDown={handleLauncherPointerDown}
-        onPointerMove={handleLauncherPointerMove}
-        onPointerUp={(event) => finishLauncherPointer(event, false)}
-        onPointerCancel={(event) => finishLauncherPointer(event, true)}
       >
-        <Icon name={launcherIcon} />
-        {finishedCount > 0 && (
-          <span className="floating-calc-launcher-badge" aria-hidden="true">
-            {finishedCount}
-          </span>
-        )}
-      </button>
+        <button
+          ref={launcherRef}
+          type="button"
+          className="floating-calc-launcher"
+          aria-label={launcherLabel}
+          aria-expanded={menuOpen}
+          aria-controls="floating-tools-menu"
+          data-dragging={launcherDragging ? 'true' : undefined}
+          onClick={handleLauncherClick}
+          onPointerDown={handleLauncherPointerDown}
+          onPointerMove={handleLauncherPointerMove}
+          onPointerUp={(event) => finishLauncherPointer(event, false)}
+          onPointerCancel={(event) => finishLauncherPointer(event, true)}
+        >
+          <Icon name="plus" />
+          {finishedCount > 0 && !menuOpen && (
+            <span className="floating-calc-launcher-badge" aria-hidden="true">
+              {finishedCount}
+            </span>
+          )}
+        </button>
+
+        <div
+          id="floating-tools-menu"
+          className="floating-calc-fan-options"
+          role="group"
+          aria-label="Pilih kalkulator atau timer"
+          inert={!menuOpen}
+        >
+          <button
+            type="button"
+            className="floating-calc-fan-item floating-calc-fan-item--near"
+            aria-label="Buka kalkulator"
+            onClick={() => openTool('calculator')}
+          >
+            <Icon name="calculator" />
+            <span className="floating-calc-fan-label" aria-hidden="true">
+              Kalkulator
+            </span>
+          </button>
+          <button
+            type="button"
+            className="floating-calc-fan-item floating-calc-fan-item--far"
+            aria-label={timerMenuLabel}
+            onClick={() => openTool('timer')}
+          >
+            <Icon name="timer" />
+            <span className="floating-calc-fan-label" aria-hidden="true">
+              Timer
+            </span>
+            {finishedCount > 0 && (
+              <span className="floating-calc-launcher-badge" aria-hidden="true">
+                {finishedCount}
+              </span>
+            )}
+          </button>
+        </div>
+      </div>
 
       <div
         className="floating-calc-backdrop"
@@ -925,7 +1003,7 @@ export function FloatingCalculator() {
           </span>
           <div className="floating-calc-heading">
             <h2 id="floating-calc-title" className="floating-calc-title">
-              Kalkulator &amp; timer
+              {toolTitle}
             </h2>
             <p className="floating-calc-sub">
               <span className="floating-calc-sub-drawer">Geser ke kanan untuk menutup</span>
@@ -935,35 +1013,12 @@ export function FloatingCalculator() {
           <button
             type="button"
             className="floating-calc-close"
-            aria-label="Tutup kalkulator dan timer"
+            aria-label={`Tutup ${toolTitle.toLowerCase()}`}
             onClick={closeCalculator}
           >
             <Icon name="close" />
           </button>
         </header>
-
-        <div
-          className="floating-calc-tabs"
-          role="group"
-          aria-label="Pilih kalkulator atau timer"
-        >
-          <button
-            type="button"
-            aria-pressed={activeTab === 'calculator'}
-            onClick={() => setActiveTab('calculator')}
-          >
-            <Icon name="calculator" />
-            Kalkulator
-          </button>
-          <button
-            type="button"
-            aria-pressed={activeTab === 'timer'}
-            onClick={() => setActiveTab('timer')}
-          >
-            <Icon name="timer" />
-            Timer
-          </button>
-        </div>
 
         <div className="floating-calc-view" hidden={activeTab !== 'calculator'}>
           <div className="floating-calc-display" role="group" aria-label="Tampilan kalkulator">
