@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { requireAdmin } from '@/lib/auth';
+import { requireAdmin, requireAdminKey } from '@/lib/auth';
 import { parseContent } from '@/lib/content/validation';
 import type { ContentItem, ContentKind } from '@/lib/content/types';
 import { findEntry, removeEntry, updateEntry } from '@/lib/entries';
@@ -39,6 +39,7 @@ export async function PUT(request: Request, { params }: Params) {
     if (!existing) fail(404, 'Konten tidak ditemukan.');
 
     const body = await readJson(request, REQUEST_LIMITS.json);
+    if (kind === 'recipes') requireAdminKey(body.key);
     const previous = JSON.parse(existing.payload) as ContentItem;
 
     const item =
@@ -72,6 +73,7 @@ export async function DELETE(request: Request, { params }: Params) {
     if (!findEntry(kind, id)) fail(404, 'Konten tidak ditemukan.');
 
     const body = await readJson(request, REQUEST_LIMITS.json);
+    if (kind === 'recipes') requireAdminKey(body.key);
     if (!removeEntry(kind, id, revisionOf(body))) {
       fail(409, 'Konten telah berubah. Tutup formulir dan muat ulang sebelum menyimpan.');
     }

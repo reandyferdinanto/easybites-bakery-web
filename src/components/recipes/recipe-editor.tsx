@@ -23,6 +23,8 @@ type SubRecipeDraft = {
 
 type RecipeEditorProps = {
   recipe: RevisionedRecipe | null;
+  /** Verified admin key attached to existing-recipe saves; absent when creating. */
+  adminKey?: string;
   onClose: () => void;
   onSaved: (id: string) => void;
   onConflict: (message: string) => void;
@@ -34,6 +36,7 @@ const MAX_SUB_RECIPES = 20;
 
 export function RecipeEditor({
   recipe,
+  adminKey,
   onClose,
   onSaved,
   onConflict,
@@ -236,7 +239,8 @@ export function RecipeEditor({
       })),
       steps,
       temperature,
-      rev: recipe?.rev
+      rev: recipe?.rev,
+      ...(recipe ? { key: adminKey } : {})
     };
 
     setSaving(true);
@@ -246,7 +250,8 @@ export function RecipeEditor({
         recipe ? 'PUT' : 'POST',
         payload
       );
-      onSaved(result.id);
+      // The PUT endpoint only acknowledges the save; keep editing the same recipe.
+      onSaved(recipe ? recipe.id : result.id);
     } catch (caught) {
       if (caught instanceof ClientApiError && caught.status === 401) {
         onUnauthorized();

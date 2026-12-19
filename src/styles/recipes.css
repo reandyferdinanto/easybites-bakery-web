@@ -439,6 +439,8 @@
 
 /* ---------- editor resep ---------- */
 .admin dialog.recipe-editor { width: min(680px, calc(100% - 24px)); }
+.admin dialog.recipe-key-dialog { width: min(440px, calc(100% - 24px)); }
+.recipe-key-field { margin-top: 14px; }
 .recipe-editor .grid { margin-bottom: 16px; }
 
 .ingredients {
@@ -830,7 +832,8 @@
   transform: translateY(var(--fan-from, 60px)) scale(.4);
   cursor: pointer;
 }
-.floating-calc-fan-item .icon { width: 20px; height: 20px; }
+.floating-calc-fan-item .icon { position: relative; z-index: 1; width: 20px; height: 20px; }
+.floating-calc-fan[data-timer-running="true"] .floating-calc-fan-item--far { color: var(--on-accent); }
 .floating-calc-fan[data-menu-open="true"] .floating-calc-fan-item {
   opacity: 1;
   pointer-events: auto;

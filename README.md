@@ -154,7 +154,9 @@ header menjelaskan batch mana yang sedang berjalan. Empat status tersedia di tab
 
 API: `GET /api/catalog`, `POST /api/login`, `POST /api/logout`, `POST /api/upload`,
 `GET /api/admin`, `GET /api/admin/recipes`, `POST /api/admin/{products|articles|recipes}`,
-`PUT|DELETE /api/admin/{kind}/{id}`. Entri `home` dan `order` hanya bisa diubah lewat
+`POST /api/admin/verify-key`, `PUT|DELETE /api/admin/{kind}/{id}`. Mengubah dan menghapus resep
+lewat `PUT|DELETE /api/admin/recipes/{id}` wajib menyertakan `key` berisi kunci admin yang sama
+dengan kunci masuk. Entri `home` dan `order` hanya bisa diubah lewat
 `PUT /api/admin/{home|order}/{id}`; keduanya tidak bisa dibuat atau dihapus.
 
 URL lama (`/index.html`, `/katalog.html`, `/tips-resep.html`) dialihkan permanen oleh

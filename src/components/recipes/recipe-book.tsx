@@ -3,13 +3,13 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
-import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Icon } from '@/components/ui/icon';
 import { apiRequest, ClientApiError } from '@/lib/client/api';
 import type { RevisionedRecipe } from '@/lib/recipes/types';
 import { FloatingCalculator } from './floating-calculator';
 import { RecipeDetail } from './recipe-detail';
 import { RecipeEditor } from './recipe-editor';
+import { RecipeKeyDialog } from './recipe-key-dialog';
 
 export function RecipeBook({ initialRecipes }: { initialRecipes: RevisionedRecipe[] }) {
   const router = useRouter();
@@ -17,6 +17,10 @@ export function RecipeBook({ initialRecipes }: { initialRecipes: RevisionedRecip
   const [feedback, setFeedback] = useState('');
   const [editorOpen, setEditorOpen] = useState(false);
   const [editing, setEditing] = useState<RevisionedRecipe | null>(null);
+  const [editingKey, setEditingKey] = useState('');
+  const [keyGate, setKeyGate] = useState<RevisionedRecipe | null>(null);
+  const [keyGateError, setKeyGateError] = useState('');
+  const [verifyingKey, setVerifyingKey] = useState(false);
   const [deleting, setDeleting] = useState<RevisionedRecipe | null>(null);
   const [deleteError, setDeleteError] = useState('');
   const [removing, setRemoving] = useState(false);
@@ -40,23 +44,32 @@ export function RecipeBook({ initialRecipes }: { initialRecipes: RevisionedRecip
 
   function openNew() {
     setEditing(null);
+    setEditingKey('');
     setEditorOpen(true);
   }
 
   function openEdit() {
     if (!selected) return;
-    setEditing(selected);
-    setEditorOpen(true);
+    setKeyGateError('');
+    setKeyGate(selected);
+  }
+
+  function cancelKeyGate() {
+    if (verifyingKey) return;
+    setKeyGate(null);
+    setKeyGateError('');
   }
 
   function closeEditor() {
     setEditorOpen(false);
     setEditing(null);
+    setEditingKey('');
   }
 
   function handleSaved(id: string) {
     setEditorOpen(false);
     setEditing(null);
+    setEditingKey('');
     setSelectedId(id);
     setFeedback('Resep tersimpan.');
     router.refresh();
@@ -65,6 +78,7 @@ export function RecipeBook({ initialRecipes }: { initialRecipes: RevisionedRecip
   function handleConflict(message: string) {
     setEditorOpen(false);
     setEditing(null);
+    setEditingKey('');
     setFeedback(message);
     router.refresh();
   }
@@ -72,18 +86,46 @@ export function RecipeBook({ initialRecipes }: { initialRecipes: RevisionedRecip
   function handleUnauthorized() {
     setEditorOpen(false);
     setEditing(null);
+    setEditingKey('');
+    setKeyGate(null);
+    setKeyGateError('');
     setDeleting(null);
+    setDeleteError('');
     router.refresh();
   }
 
-  async function confirmDelete() {
+  async function confirmEditKey(key: string) {
+    const target = keyGate;
+    if (!target || verifyingKey) return;
+
+    setVerifyingKey(true);
+    setKeyGateError('');
+    try {
+      await apiRequest('/api/admin/verify-key', 'POST', { key });
+      setEditingKey(key);
+      setEditing(target);
+      setEditorOpen(true);
+      setKeyGate(null);
+    } catch (caught) {
+      if (caught instanceof ClientApiError && caught.status === 401) {
+        handleUnauthorized();
+        return;
+      }
+      setKeyGateError(caught instanceof Error ? caught.message : 'Kunci admin belum sesuai.');
+    } finally {
+      setVerifyingKey(false);
+    }
+  }
+
+  async function confirmDelete(key: string) {
     if (!deleting || removing) return;
 
     setRemoving(true);
     setDeleteError('');
     try {
       await apiRequest(`/api/admin/recipes/${encodeURIComponent(deleting.id)}`, 'DELETE', {
-        rev: deleting.rev
+        rev: deleting.rev,
+        key
       });
       setDeleting(null);
       setFeedback('Resep dihapus.');
@@ -177,6 +219,7 @@ export function RecipeBook({ initialRecipes }: { initialRecipes: RevisionedRecip
       {editorOpen && (
         <RecipeEditor
           recipe={editing}
+          adminKey={editing ? editingKey : undefined}
           onClose={closeEditor}
           onSaved={handleSaved}
           onConflict={handleConflict}
@@ -184,16 +227,34 @@ export function RecipeBook({ initialRecipes }: { initialRecipes: RevisionedRecip
         />
       )}
 
-      <ConfirmDialog
-        open={Boolean(deleting)}
-        title="Hapus resep?"
-        message={deleting ? `Hapus “${deleting.name}” dari buku resep?` : ''}
-        confirmLabel="Hapus resep"
-        error={deleteError}
-        busy={removing}
-        onCancel={() => setDeleting(null)}
-        onConfirm={confirmDelete}
-      />
+      {keyGate && (
+        <RecipeKeyDialog
+          title="Edit resep"
+          message={`Masukkan kunci admin untuk mengedit “${keyGate.name}”.`}
+          confirmLabel="Lanjut edit"
+          error={keyGateError}
+          busy={verifyingKey}
+          onCancel={cancelKeyGate}
+          onConfirm={confirmEditKey}
+        />
+      )}
+
+      {deleting && (
+        <RecipeKeyDialog
+          title="Hapus resep?"
+          message={`Hapus “${deleting.name}” dari buku resep? Masukkan kunci admin untuk melanjutkan.`}
+          confirmLabel="Hapus resep"
+          danger
+          error={deleteError}
+          busy={removing}
+          onCancel={() => {
+            if (removing) return;
+            setDeleting(null);
+            setDeleteError('');
+          }}
+          onConfirm={confirmDelete}
+        />
+      )}
 
       <FloatingCalculator />
     </>

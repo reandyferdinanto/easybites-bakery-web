@@ -41,6 +41,13 @@ export function verifyAdminKey(input: string): boolean {
   return timingSafeEqual(digest(input), adminKeyHash());
 }
 
+/** Re-enter the admin key for sensitive recipe mutations; 403 keeps the session intact. */
+export function requireAdminKey(input: unknown) {
+  if (typeof input !== 'string' || !verifyAdminKey(input)) {
+    fail(403, 'Kunci admin belum sesuai.');
+  }
+}
+
 /** Reads the session cookie. Safe in Server Components. */
 export async function isSignedIn(): Promise<boolean> {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
