@@ -223,6 +223,27 @@ function clampModalOffset(
   };
 }
 
+/**
+ * Pointer capture is best-effort: a touch scroll or cancelled gesture can leave the
+ * browser with no active pointer by the time pointerup/pointercancel arrives, and
+ * releasePointerCapture then throws NotFoundError. Never let that crash a drag.
+ */
+function capturePointer(element: Element, pointerId: number) {
+  try {
+    element.setPointerCapture(pointerId);
+  } catch {
+    // The drag still works while the pointer stays over the element.
+  }
+}
+
+function releasePointer(element: Element, pointerId: number) {
+  try {
+    if (element.hasPointerCapture(pointerId)) element.releasePointerCapture(pointerId);
+  } catch {
+    // The pointer is already gone; there is nothing left to release.
+  }
+}
+
 /** Mouse clicks on keypad keys should not steal focus from the panel, so Enter keeps computing. */
 function keepPanelFocus(event: ReactMouseEvent<HTMLButtonElement>) {
   if (event.button === 0) event.preventDefault();
@@ -289,7 +310,7 @@ function TimerDial({
     event.stopPropagation();
     event.preventDefault();
     event.currentTarget.focus({ preventScroll: true });
-    event.currentTarget.setPointerCapture(event.pointerId);
+    capturePointer(event.currentTarget, event.pointerId);
     dragRef.current = { pointerId: event.pointerId, startY: event.clientY, startValue: value };
     setDragging(true);
   }
@@ -305,9 +326,7 @@ function TimerDial({
     const drag = dragRef.current;
     if (!drag || drag.pointerId !== event.pointerId) return;
     dragRef.current = null;
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId);
-    }
+    releasePointer(event.currentTarget, event.pointerId);
     setDragging(false);
     if (cancelled) apply(drag.startValue);
   }
@@ -661,7 +680,7 @@ export function FloatingCalculator() {
       moved: false
     };
     suppressLauncherClickRef.current = false;
-    event.currentTarget.setPointerCapture(event.pointerId);
+    capturePointer(event.currentTarget, event.pointerId);
   }
 
   function handleLauncherPointerMove(event: ReactPointerEvent<HTMLButtonElement>) {
@@ -684,9 +703,7 @@ export function FloatingCalculator() {
     const drag = launcherDragRef.current;
     if (!drag || drag.pointerId !== event.pointerId) return;
     launcherDragRef.current = null;
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId);
-    }
+    releasePointer(event.currentTarget, event.pointerId);
     setLauncherDragging(false);
     if (!drag.moved) return;
     if (cancelled) {
@@ -731,7 +748,7 @@ export function FloatingCalculator() {
       if (dx > SWIPE_START_DISTANCE && dx > Math.abs(dy) * 1.25) {
         swipe.active = true;
         suppressPanelClickRef.current = true;
-        event.currentTarget.setPointerCapture(event.pointerId);
+        capturePointer(event.currentTarget, event.pointerId);
       } else if (Math.abs(dy) > SWIPE_CANCEL_DISTANCE || dx < -SWIPE_CANCEL_DISTANCE) {
         swipeRef.current = null;
       }
@@ -746,10 +763,9 @@ export function FloatingCalculator() {
     const swipe = swipeRef.current;
     if (!swipe || swipe.pointerId !== event.pointerId) return;
     swipeRef.current = null;
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId);
-    }
+    // A plain tap never captured the pointer, so there is nothing to release.
     if (!swipe.active) return;
+    releasePointer(event.currentTarget, event.pointerId);
 
     if (cancelled) {
       setSwipeOffset(null);
@@ -796,7 +812,7 @@ export function FloatingCalculator() {
       minDy: Math.min(rawMinDy, rawMaxDy),
       maxDy: Math.max(rawMinDy, rawMaxDy)
     };
-    event.currentTarget.setPointerCapture(event.pointerId);
+    capturePointer(event.currentTarget, event.pointerId);
     setModalDragging(true);
   }
 
@@ -812,9 +828,7 @@ export function FloatingCalculator() {
     const drag = modalDragRef.current;
     if (!drag || drag.pointerId !== event.pointerId) return;
     modalDragRef.current = null;
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId);
-    }
+    releasePointer(event.currentTarget, event.pointerId);
     setModalDragging(false);
   }
 

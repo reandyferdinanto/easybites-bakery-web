@@ -825,6 +825,9 @@
   white-space: nowrap;
   transform: translateY(-50%);
 }
+@media (max-width: 1024px) {
+  .floating-calc-fan-label { display: none; }
+}
 @media (hover: hover) {
   .admin .floating-calc-launcher:not(:disabled):hover {
     background: var(--tint-soft);
