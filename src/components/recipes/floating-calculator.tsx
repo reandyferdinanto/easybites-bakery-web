@@ -112,6 +112,12 @@ const HOUR_PAGE_STEP = 1;
 const MINUTE_PAGE_STEP = 5;
 /** Two 48px satellites plus 12px gaps need this much room above the launcher. */
 const FAN_UP_MIN_TOP = 48 * 2 + 12 * 2 + 12;
+/** How long a finished timer keeps chiming and holds the screen wake lock. */
+const TIMER_RING_DURATION_MS = 10_000;
+const TIMER_CHIME_CYCLE_MS = 1_000;
+const TIMER_CHIME_TONES = [880, 660, 880] as const;
+const TIMER_CHIME_TONE_GAP_SECONDS = 0.22;
+const TIMER_CHIME_TONE_LENGTH_SECONDS = 0.2;
 
 const TIMER_STATUS_LABELS: Record<TimerStatus, string> = {
   idle: 'Siap',
@@ -252,21 +258,24 @@ function keepPanelFocus(event: ReactMouseEvent<HTMLButtonElement>) {
 function playTimerChime(context: AudioContext) {
   try {
     const start = context.currentTime + 0.03;
-    const tones = [880, 660, 880];
-    tones.forEach((frequency, index) => {
-      const offset = index * 0.22;
-      const oscillator = context.createOscillator();
-      const gain = context.createGain();
-      oscillator.type = 'sine';
-      oscillator.frequency.value = frequency;
-      gain.gain.setValueAtTime(0.0001, start + offset);
-      gain.gain.exponentialRampToValueAtTime(0.16, start + offset + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, start + offset + 0.19);
-      oscillator.connect(gain);
-      gain.connect(context.destination);
-      oscillator.start(start + offset);
-      oscillator.stop(start + offset + 0.2);
-    });
+    const cycles = Math.ceil(TIMER_RING_DURATION_MS / TIMER_CHIME_CYCLE_MS);
+    for (let cycle = 0; cycle < cycles; cycle += 1) {
+      const cycleStart = start + (cycle * TIMER_CHIME_CYCLE_MS) / 1000;
+      TIMER_CHIME_TONES.forEach((frequency, index) => {
+        const toneStart = cycleStart + index * TIMER_CHIME_TONE_GAP_SECONDS;
+        const oscillator = context.createOscillator();
+        const gain = context.createGain();
+        oscillator.type = 'sine';
+        oscillator.frequency.value = frequency;
+        gain.gain.setValueAtTime(0.0001, toneStart);
+        gain.gain.exponentialRampToValueAtTime(0.16, toneStart + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, toneStart + 0.19);
+        oscillator.connect(gain);
+        gain.connect(context.destination);
+        oscillator.start(toneStart);
+        oscillator.stop(toneStart + TIMER_CHIME_TONE_LENGTH_SECONDS);
+      });
+    }
   } catch {
     // Blocked audio must never break the countdown UI.
   }
@@ -407,6 +416,7 @@ export function FloatingCalculator() {
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
   const [modalDragging, setModalDragging] = useState(false);
   const [swipeOffset, setSwipeOffset] = useState<number | null>(null);
+  const [ringing, setRinging] = useState(false);
 
   const fanRef = useRef<HTMLDivElement>(null);
   const launcherRef = useRef<HTMLButtonElement>(null);
@@ -424,6 +434,7 @@ export function FloatingCalculator() {
   const suppressPanelClickRef = useRef(false);
   const announcedFinishedRef = useRef<Set<string>>(new Set());
   const audioContextRef = useRef<AudioContext | null>(null);
+  const ringTimeoutRef = useRef<number | null>(null);
 
   const openTool = useCallback((tab: ToolTab) => {
     setActiveTab(tab);
@@ -499,6 +510,60 @@ export function FloatingCalculator() {
     return () => window.clearInterval(interval);
   }, [hasRunningTimers]);
 
+  // Keep the screen on while a timer counts down and while a finished timer rings.
+  // The browser releases wake locks on hidden tabs, so reacquire when visible again.
+  const keepScreenAwake = hasRunningTimers || ringing;
+  useEffect(() => {
+    if (!keepScreenAwake) return;
+    const wakeLock = 'wakeLock' in navigator ? navigator.wakeLock : null;
+    if (!wakeLock || typeof wakeLock.request !== 'function') return;
+    let cancelled = false;
+    let sentinel: WakeLockSentinel | null = null;
+
+    const acquire = async () => {
+      if (cancelled || sentinel || document.visibilityState !== 'visible') return;
+      try {
+        const lock = await wakeLock.request('screen');
+        if (cancelled) {
+          void lock.release().catch(() => undefined);
+          return;
+        }
+        sentinel = lock;
+        lock.addEventListener('release', () => {
+          if (sentinel === lock) sentinel = null;
+        });
+      } catch {
+        // Battery saver or browser policy can refuse the lock; timers still count down.
+      }
+    };
+
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') void acquire();
+    };
+
+    void acquire();
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => {
+      cancelled = true;
+      document.removeEventListener('visibilitychange', handleVisibility);
+      const lock = sentinel;
+      sentinel = null;
+      if (lock) void lock.release().catch(() => undefined);
+    };
+  }, [keepScreenAwake]);
+
+  useEffect(() => {
+    return () => {
+      if (ringTimeoutRef.current !== null) {
+        window.clearTimeout(ringTimeoutRef.current);
+        ringTimeoutRef.current = null;
+      }
+      const context = audioContextRef.current;
+      audioContextRef.current = null;
+      if (context) void context.close().catch(() => undefined);
+    };
+  }, []);
+
   // Announce and chime once per timer that reaches zero while this widget is mounted.
   // Wait for hydration so finished timers restored from storage are not announced again.
   useEffect(() => {
@@ -518,6 +583,12 @@ export function FloatingCalculator() {
     setAnnouncement(`Timer ${durations.join(', ')} selesai.`);
     const context = audioContextRef.current;
     if (!context) return;
+    setRinging(true);
+    if (ringTimeoutRef.current !== null) window.clearTimeout(ringTimeoutRef.current);
+    ringTimeoutRef.current = window.setTimeout(() => {
+      ringTimeoutRef.current = null;
+      setRinging(false);
+    }, TIMER_RING_DURATION_MS);
     const play = () => playTimerChime(context);
     if (context.state === 'suspended') {
       void context
